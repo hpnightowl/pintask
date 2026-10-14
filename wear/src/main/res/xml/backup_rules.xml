@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Pre-Android-12 counterpart to data_extraction_rules.xml. The watch app holds only a cache of
+    what the phone publishes, so nothing is backed up.
+-->
+<full-backup-content>
+    <exclude domain="root" path="." />
+</full-backup-content>

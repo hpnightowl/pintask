@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The watch app persists nothing of its own: its entire state is a cached copy of what the
+    phone publishes over the Data Layer, and it is re-read on every resume. There is nothing
+    worth backing up or transferring, so both paths are excluded.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" />
+    </device-transfer>
+</data-extraction-rules>

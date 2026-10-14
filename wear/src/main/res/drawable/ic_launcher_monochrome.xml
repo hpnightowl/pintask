@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Android 13+ themed-icon layer: the pintask mark as a solid silhouette.
+
+    The system recolours this against a solid backdrop, so only the alpha channel matters and a
+    thin outline reads as nearly nothing — the PNGs this replaces covered under 6% of the
+    canvas and rendered as a faint scratch. Drawn as one bold mass instead, and as a vector so
+    there is nothing to regenerate per density.
+
+    The glyph fills the 66x66 safe zone of the 108x108 adaptive-icon canvas; the outer ~25% is
+    reserved for the system's mask and must stay empty.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M20.70,42.32L37.86,25.16L41.53,28.79L24.33,45.98Z M27.34,42.94L38.49,31.79L50.96,36.94L32.48,55.42Z M39.58,48.32L43.87,44.03L50.73,55.19Z" />
+    <path
+        android:pathData="M38.16,64.06 L52.02,77.92 L82.38,38.99"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="9.9"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

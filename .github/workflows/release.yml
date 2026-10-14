@@ -1,0 +1,97 @@
+name: release
+
+# Builds signed phone + watch artifacts on a tag. The keystore never exists in the repository:
+# it is stored as a base64 GitHub Actions secret, materialised into a temp file for the build,
+# and removed afterwards. See "Release signing on CI" in README.md for how to set the secrets.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Materialise the keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::KEYSTORE_BASE64 is not set; cannot produce a signed release."
+            exit 1
+          fi
+          # Outside the workspace so it can never be picked up by a build or an upload step.
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          cat > keystore.properties <<EOF
+          storeFile=$RUNNER_TEMP/release.jks
+          storePassword=$KEYSTORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASSWORD
+          EOF
+
+      - name: Format, test and lint
+        run: ./gradlew spotlessCheck :app:testDebugUnitTest :app:lintRelease :wear:lintRelease --console=plain
+
+      - name: Build signed artifacts
+        run: ./gradlew :app:assembleRelease :app:bundleRelease :wear:assembleRelease --console=plain
+
+      # The whole point of the shared signing config: if these two differ, the watch will not
+      # sync, so fail the release rather than ship a broken pair.
+      - name: Verify signing
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          PHONE_APK=app/build/outputs/apk/release/app-release.apk
+          WATCH_APK=wear/build/outputs/apk/release/wear-release.apk
+
+          fingerprint() {
+            "$APKSIGNER" verify --print-certs "$1" | grep -m1 "SHA-256 digest" | awk '{print $NF}'
+          }
+
+          # A release build signed with the debug key is rejected by Play and is world-forgeable.
+          # This has happened once already, from an editor re-adding signingConfig to the release
+          # build type, so it is checked rather than trusted.
+          for apk in "$PHONE_APK" "$WATCH_APK"; do
+            if "$APKSIGNER" verify --print-certs "$apk" | grep -q "CN=Android Debug"; then
+              echo "::error::$apk is signed with the Android debug key."
+              exit 1
+            fi
+          done
+
+          PHONE=$(fingerprint "$PHONE_APK")
+          WATCH=$(fingerprint "$WATCH_APK")
+          echo "phone: $PHONE"
+          echo "watch: $WATCH"
+          if [ "$PHONE" != "$WATCH" ]; then
+            echo "::error::Phone and watch certificates differ; the Data Layer will not deliver."
+            exit 1
+          fi
+
+      - name: Clean up signing material
+        if: always()
+        run: rm -f keystore.properties "$RUNNER_TEMP/release.jks"
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: pintask-release
+          path: |
+            app/build/outputs/apk/release/app-release.apk
+            app/build/outputs/bundle/release/app-release.aab
+            wear/build/outputs/apk/release/wear-release.apk
+          if-no-files-found: error

@@ -1,10 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="purple_200">#FFBB86FC</color>
-    <color name="purple_500">#FF6200EE</color>
-    <color name="purple_700">#FF3700B3</color>
-    <color name="teal_200">#FF03DAC5</color>
-    <color name="teal_700">#FF018786</color>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <!-- Matches HULBackground in ui/theme/Color.kt -->
+    <color name="window_background">#FDF7FF</color>
+
+    <!--
+        Notification palette. RemoteViews are inflated with the shade's configuration, not
+        the app's, so these resolve against the system theme and the values-night variants
+        apply automatically. Do not resolve them in app code: the in-app light/dark override
+        does not reach the shade, which is what the old hand-picked colours got wrong.
+    -->
+    <color name="notif_text">#1C1B1F</color>
+    <color name="notif_text_dim">#5F5A66</color>
+    <color name="notif_accent">#6750A4</color>
+    <color name="notif_on_accent">#FFFFFF</color>
+    <color name="notif_checkbox_outline">#79747E</color>
+    <color name="notif_button_stroke">#C9C3D0</color>
+
+    <!--
+        Small-icon tint. Deliberately has no values-night variant: Notification.setColor only
+        accepts a resolved int, which app code must resolve against its own configuration, so
+        this is picked to read on a light and a dark shade alike.
+    -->
+    <color name="notif_icon_tint">#7C68BE</color>
+
+    <!--
+        Both badges are solid fills carrying white text, so one text colour serves both and
+        the row never has to resolve a colour in app code — only the background resource is
+        swapped at runtime, and that resolves in the shade's context.
+    -->
+    <color name="notif_badge_text">#FFFFFF</color>
+    <color name="notif_badge_overdue_bg">#B3261E</color>
+    <color name="notif_badge_today_bg">#6750A4</color>
 </resources>

@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
-    <style name="Theme.Pintask" parent="android:Theme.Material.Light.NoActionBar" />
+    <!--
+        Dark variant in values-night/. windowLightStatusBar is deliberately absent:
+        MainActivity drives bar icons via enableEdgeToEdge so they follow the in-app
+        theme override, not just system night mode.
+    -->
+    <style name="Theme.Pintask" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
 </resources>

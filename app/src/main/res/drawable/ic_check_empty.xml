@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Notification task row, unchecked. Colour resolves against the shade's theme. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="@color/notif_checkbox_outline"
+        android:strokeWidth="2"
+        android:pathData="M18,3.75H6A2.25,2.25 0,0 0,3.75 6v12A2.25,2.25 0,0 0,6 20.25h12A2.25,2.25 0,0 0,20.25 18V6A2.25,2.25 0,0 0,18 3.75z" />
+</vector>

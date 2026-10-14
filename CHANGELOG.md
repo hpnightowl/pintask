@@ -1,0 +1,92 @@
+# Changelog
+
+Notable changes per release. Play Store "What's new" text is derived from these, trimmed to
+Play's 500-character limit — see [PLAY_STORE.md](PLAY_STORE.md).
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
+follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.0.1] — unreleased
+
+Home screen polish, plus the responsiveness work behind it. Phone `versionCode 11`, Wear
+`versionCode 12`.
+
+### Added
+
+- **Expandable list previews.** Home shows the first five tasks of a list; `+N more` is now a
+  real control that expands the rest in place and collapses again. Previously it was inert
+  text, so tasks past the fifth could not be reached from Home at all.
+- **Swipe to delete** a task on Home, with the same undo snackbar as before. This replaces the
+  per-row `×` button — an unconfirmed destructive action sitting under the thumb, next to the
+  priority badge.
+
+### Changed
+
+- Lists on Home are grouped into cards. Previously only whitespace separated one list from the
+  next, so long lists ran together.
+- Priority badges now appear only where a priority was actually chosen. `MEDIUM` is the
+  default for a new task, so badging it put a label on every untouched row and drowned out the
+  ones that mattered.
+- The **Wear OS** section in Settings is marked *Coming soon*, and its description says the
+  watch app is not published yet. Sending to a paired watch still works for anyone running a
+  sideloaded build.
+- Per-list pin and delete buttons meet the 48dp minimum touch target.
+- Task rows expose a checkbox role, so TalkBack announces them as checkboxes with their
+  checked state instead of as unlabelled buttons.
+
+### Fixed
+
+- **Tasks beyond the fifth in a list were unreachable from Home.** The preview was capped and
+  the "more" label did nothing, which read as the list refusing to scroll.
+- The inline *Add task* field could open behind the keyboard on a list low on the screen, with
+  no way to scroll it into view. Edge-to-edge opts the window out of `adjustResize`, so the
+  field now applies the IME inset itself.
+- Home ignored horizontal window insets, so content sat under the navigation bar or a display
+  cutout in landscape.
+- A cold start briefly showed the "No lists yet" empty state before saved data loaded, which
+  looked like data loss.
+- The floating action button covered the inline *Add task* field's confirm and cancel buttons.
+  It now steps aside while that field is open.
+
+### Performance
+
+- Saving no longer serialises the whole task graph on the main thread; reads and writes run on
+  the IO dispatcher.
+- Watch sync no longer blocks saving. The push was awaited while the repository lock was held,
+  with a ten-second timeout, so an unreachable watch stalled every following write. Pushes are
+  now handed to the application scope, ordered and collapsed to the newest snapshot.
+- Home no longer re-sorts every list on each recomposition.
+- Screens collect state lifecycle-aware, so flows stop while the app is backgrounded.
+
+## [1.0.0] — unreleased
+
+First public release. Phone `versionCode 1`, Wear `versionCode 2`.
+
+### Added
+
+- **Pinned lists.** An ongoing notification per list, with checkable rows and paging once a
+  list runs past four tasks. Tick things off without opening the app.
+- **Recurring tasks.** Repeat every day, or on chosen weekdays. Completing a repeating task
+  moves it to its next occurrence and re-opens it on the day.
+- **Due dates and reminders**, scheduled with WorkManager — a heads-up the day before.
+- **Priorities and labels**, with a compact two-column quick-list layout.
+- **Search** across list names and task text.
+- **Wear OS companion**, built and shipping in the repository but **not yet on the Play
+  Store** — the phone app marks it *Coming soon*, and the watch APK is available from the
+  release build for sideloading. View pinned lists and tick tasks from the watch. Ticks apply
+  immediately and reconcile with the phone, so the watch never appears frozen waiting for a
+  round trip; when the phone is unreachable the watch says so rather than looking empty.
+- **Encrypted backup and restore.** AES-256-GCM with a per-device recovery key, written to any
+  destination the Storage Access Framework can reach, including cloud providers. Optional
+  daily auto-sync.
+- Light, dark and system themes, with optional Material You dynamic colour.
+
+### Security
+
+- No `INTERNET` permission, no analytics, no ad SDKs. All data stays on the device unless you
+  explicitly export a backup.
+- Backup cryptography is [Google Tink](https://github.com/tink-crypto/tink-java)
+  (`subtle.Hkdf`, `subtle.AesGcmJce`), not hand-written. The `.ptbk` envelope is pinned by
+  tests against RFC 5869 vectors so the format cannot drift silently.
+- The recovery key is generated from `SecureRandom` and stored wrapped by a non-extractable
+  Android Keystore key.

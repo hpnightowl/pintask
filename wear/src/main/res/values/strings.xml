@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">pintask</string>
+
+    <string name="header_pinned">PINNED</string>
+    <string name="sync_now">Sync now</string>
+    <string name="syncing">Syncing…</string>
+    <string name="sync_done">Up to date</string>
+    <string name="overdue">OVERDUE</string>
+
+    <string name="empty_no_pinned">No pinned tasks.\nPin a list on your phone.</string>
+
+    <!-- Shown instead of the empty state when the phone cannot be reached, so an unreachable
+         phone is distinguishable from simply having nothing pinned. -->
+    <string name="not_connected">Phone not connected.</string>
+    <string name="not_connected_hint">Check that Bluetooth is on and your phone is nearby.</string>
+
+    <string name="send_failed">Couldn\'t reach your phone</string>
+</resources>

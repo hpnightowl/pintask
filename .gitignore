@@ -1,15 +1,24 @@
 *.iml
+.idea/
+
+# Release signing. keystore.properties holds the keystore passwords in plaintext — it must
+# never be committed. Only keystore.properties.example is tracked.
+*.jks
+*.keystore
+*.p12
+*.pepk
+keystore.properties
+
+*.apk
+*.aab
 .gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
 /build
 /captures
 .externalNativeBuild
 .cxx
 local.properties
+.DS_Store
+app/release/
+wear/release/
+app/build
+wear/build

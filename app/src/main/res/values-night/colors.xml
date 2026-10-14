@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Matches HUBackground in ui/theme/Color.kt -->
+    <color name="window_background">#141317</color>
+
+    <!-- Dark-shade half of the notification palette. See values/colors.xml. -->
+    <color name="notif_text">#E6E1E9</color>
+    <color name="notif_text_dim">#CAC4CF</color>
+    <color name="notif_accent">#CFBCFF</color>
+    <color name="notif_on_accent">#381E72</color>
+    <color name="notif_checkbox_outline">#938F99</color>
+    <color name="notif_button_stroke">#49454E</color>
+
+    <!-- Lifted so they read against a dark shade; white text still clears 4.5:1 on both. -->
+    <color name="notif_badge_text">#FFFFFF</color>
+    <color name="notif_badge_overdue_bg">#C5352D</color>
+    <color name="notif_badge_today_bg">#7C68BE</color>
+</resources>

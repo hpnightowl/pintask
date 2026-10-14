@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Notification status bar small icon: the pintask mark (thumbtack + check).
+
+    MUST be a single-colour white silhouette on transparency — Android hard-tints it and
+    discards colour. Everything is drawn at a weight that survives the status bar: the
+    thumbtack is three solid masses rather than the logo's outline, and the check is a 3dp
+    stroke. Thin strokes disappear at this size, which is what the previous generic thumbtack
+    got wrong.
+
+    The glyph sits inside a 22x22 optical box within the 24x24 viewport.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Thumbtack: flat cap, tapered grip, point. Rotated so the point meets the check. -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M1.91,8.46L7.11,3.26L8.22,4.36L3.01,9.57Z M3.92,8.65L7.30,5.27L11.08,6.83L5.48,12.43Z M7.63,10.28L8.93,8.98L11.01,12.36Z" />
+    <path
+        android:pathData="M7.20,15.05 L11.40,19.25 L20.60,7.45"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3.0"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>
