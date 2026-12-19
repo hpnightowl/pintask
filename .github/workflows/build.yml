@@ -33,7 +33,7 @@ jobs:
         run: ./gradlew :app:lintRelease :wear:lintRelease --console=plain
 
       - name: Assemble phone and watch
-        run: ./gradlew :app:assembleDebug :wear:assembleDebug --console=plain
+        run: ./gradlew :app:assembleDebug :wear:assembleDebug :desktopApp:jvmJar --console=plain
 
       - name: Upload test and lint reports
         if: always()

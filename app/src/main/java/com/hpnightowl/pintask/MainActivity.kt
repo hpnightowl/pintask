@@ -10,27 +10,16 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavType
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navArgument
 import com.hpnightowl.pintask.notification.PinNotificationManager
-import com.hpnightowl.pintask.ui.screen.EditorScreen
-import com.hpnightowl.pintask.ui.screen.HomeRoute
-import com.hpnightowl.pintask.ui.screen.SettingsScreen
-import com.hpnightowl.pintask.ui.theme.PintaskTheme
-import com.hpnightowl.pintask.viewmodel.ThemeViewModel
+import com.hpnightowl.pintask.ui.LocalAppServices
+import com.hpnightowl.pintask.ui.PintaskApp
+import com.hpnightowl.pintask.ui.screen.AndroidSettingsSections
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -54,29 +43,6 @@ class MainActivity : ComponentActivity() {
         PinNotificationManager.ensureChannel(this)
 
         setContent {
-            val themeViewModel: ThemeViewModel = viewModel()
-            val themeMode by themeViewModel.themeMode.collectAsStateWithLifecycle()
-            val dynamicColor by themeViewModel.dynamicColor.collectAsStateWithLifecycle()
-
-            val isDark = when (themeMode) {
-                "dark" -> true
-                "light" -> false
-                else -> isSystemInDarkTheme()
-            }
-
-            LaunchedEffect(isDark) {
-                enableEdgeToEdge(
-                    statusBarStyle = SystemBarStyle.auto(
-                        Color.TRANSPARENT,
-                        Color.TRANSPARENT
-                    ) { isDark },
-                    navigationBarStyle = SystemBarStyle.auto(
-                        NAV_BAR_SCRIM_LIGHT,
-                        NAV_BAR_SCRIM_DARK
-                    ) { isDark }
-                )
-            }
-
             val lifecycleOwner = LocalLifecycleOwner.current
             DisposableEffect(lifecycleOwner) {
                 val observer = LifecycleEventObserver { _, event ->
@@ -88,38 +54,23 @@ class MainActivity : ComponentActivity() {
                 onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
             }
 
-            PintaskTheme(darkTheme = isDark, dynamicColor = dynamicColor) {
-                val navController = rememberNavController()
-
-                NavHost(navController = navController, startDestination = "home") {
-                    composable("home") {
-                        HomeRoute(onNavigateToEditor = { listId ->
-                            if (listId != null) {
-                                navController.navigate("editor/$listId")
-                            } else {
-                                navController.navigate("editor")
-                            }
-                        }, onNavigateToSettings = { navController.navigate("settings") })
-                    }
-                    composable("editor") {
-                        EditorScreen(
-                            listId = null,
-                            onNavigateBack = { navController.popBackStack() }
+            CompositionLocalProvider(LocalAppServices provides appContainer.appServices) {
+                PintaskApp(
+                    versionName = BuildConfig.VERSION_NAME,
+                    settingsSections = { AndroidSettingsSections() },
+                    onDarkThemeChanged = { isDark ->
+                        enableEdgeToEdge(
+                            statusBarStyle = SystemBarStyle.auto(
+                                Color.TRANSPARENT,
+                                Color.TRANSPARENT
+                            ) { isDark },
+                            navigationBarStyle = SystemBarStyle.auto(
+                                NAV_BAR_SCRIM_LIGHT,
+                                NAV_BAR_SCRIM_DARK
+                            ) { isDark }
                         )
                     }
-                    composable(
-                        route = "editor/{listId}",
-                        arguments = listOf(navArgument("listId") { type = NavType.StringType })
-                    ) { backStack ->
-                        EditorScreen(
-                            listId = backStack.arguments?.getString("listId"),
-                            onNavigateBack = { navController.popBackStack() }
-                        )
-                    }
-                    composable("settings") {
-                        SettingsScreen(onNavigateBack = { navController.popBackStack() })
-                    }
-                }
+                )
             }
         }
     }

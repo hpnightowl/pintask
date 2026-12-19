@@ -19,55 +19,6 @@
         <item quantity="one">%1$d of %2$d done</item>
         <item quantity="other">%1$d of %2$d done</item>
     </plurals>
-
-    <!-- Shared actions -->
-    <string name="action_back">Back</string>
-    <string name="action_cancel">Cancel</string>
-    <string name="action_close">Close</string>
-    <string name="action_restore">Restore</string>
-    <string name="action_copy_and_close">Copy &amp; close</string>
-
-    <!-- Settings -->
-    <string name="settings_title">Settings</string>
-    <string name="settings_appearance">Appearance</string>
-    <string name="settings_theme">Theme</string>
-    <string name="settings_theme_system">System</string>
-    <string name="settings_theme_light">Light</string>
-    <string name="settings_theme_dark">Dark</string>
-    <string name="settings_material_you">Material You colors</string>
-    <string name="settings_material_you_desc">Use system dynamic palette</string>
-
-    <string name="settings_backup">Backup &amp; Restore</string>
-    <string name="settings_backup_desc">Backups are end-to-end encrypted with a recovery key. Save to a cloud file (Google Drive, etc.) to sync across your devices.</string>
-    <string name="settings_backup_setup">Set up encrypted backup</string>
-    <string name="settings_auto_sync">Daily auto-sync</string>
-    <string name="settings_auto_sync_desc">Back up to a cloud file once a day</string>
-    <string name="settings_auto_sync_to">Syncing to %1$s</string>
-    <string name="settings_sync_now">Sync now</string>
-    <string name="settings_create_backup">Create backup</string>
-    <string name="settings_restore_backup">Restore backup</string>
-    <string name="settings_view_key">View recovery key</string>
-    <string name="settings_regenerate_key">Create a new recovery key</string>
-    <string name="settings_regenerate_key_desc">Old backups can no longer be restored</string>
-
-    <string name="settings_watch">Wear OS</string>
-    <string name="settings_sync_watch">Send to watch</string>
-    <string name="settings_sync_watch_desc">The Pintask watch app is not published yet. Once it is on your watch, your pinned lists sync automatically — use this to send them again if the watch looks out of date.</string>
-    <string name="badge_coming_soon">Coming soon</string>
-
-    <string name="settings_support">Support</string>
-    <string name="settings_sponsor">Sponsor on GitHub</string>
-    <string name="settings_sponsor_desc">pintask is free — no ads, no tracking, no account</string>
-    <string name="settings_version">pintask v%1$s</string>
-
-    <!-- Backup dialogs and toasts -->
-    <string name="backup_key_title">Your recovery key</string>
-    <string name="backup_key_message">Save this key somewhere safe. You\'ll need it to restore a backup. It is shown only when you ask.</string>
-    <string name="backup_enter_key_title">Enter recovery key</string>
-    <string name="backup_key_hint">Recovery key</string>
-    <string name="backup_restore_title">Restore backup?</string>
-    <!-- Written as labelled counts rather than "%d new lists" so it needs no plural forms. -->
-    <string name="backup_restore_message">After merging — new lists: %1$d · updated: %2$d · tasks in total: %3$d</string>
     <string name="backup_default_filename">pintask-backup.ptbk</string>
     <string name="backup_sync_filename">pintask-sync.ptbk</string>
 
@@ -82,98 +33,8 @@
     <string name="toast_watch_failed">Could not reach the watch</string>
     <string name="toast_watch_too_large">Too much data to sync to the watch</string>
 
-    <!-- Home -->
-    <string name="home_title">PINTASK</string>
-    <string name="home_search">Search</string>
-    <string name="home_search_hint">Search lists and tasks</string>
-    <string name="home_search_clear">Clear</string>
-    <string name="home_search_empty">No lists or tasks match \"%1$s\"</string>
-    <string name="home_section_pinned">Pinned</string>
-    <string name="home_section_all">All Lists</string>
-    <string name="home_new_list">New list</string>
-    <string name="home_pin">Pin</string>
-    <string name="home_unpin">Unpin</string>
-    <string name="home_delete_list">Delete list</string>
-    <string name="home_delete_list_title">Delete list?</string>
-    <string name="home_delete_list_message">\"%1$s\" will be permanently deleted.</string>
-    <string name="home_delete">Delete</string>
-    <string name="home_no_tasks">No tasks yet</string>
-    <plurals name="home_more_tasks">
-        <item quantity="one">+%1$d more</item>
-        <item quantity="other">+%1$d more</item>
-    </plurals>
-    <string name="home_show_less">Show less</string>
-    <string name="home_new_task">New task</string>
-    <string name="home_add_task">Add task</string>
-    <string name="home_remove_task">Remove %1$s</string>
-    <string name="home_task_deleted">Deleted \"%1$s\"</string>
-    <string name="home_undo">Undo</string>
-    <string name="home_empty_title">No lists yet</string>
-    <string name="home_empty_subtitle">Tap + to create and pin your first list</string>
-    <string name="home_due">Due %1$s</string>
-
-    <string name="priority_high">High</string>
-    <string name="priority_medium">Med</string>
-    <string name="priority_low">Low</string>
-
-    <!-- Editor -->
-    <string name="editor_title_new">Add Task</string>
-    <string name="editor_title_edit">Edit List</string>
-    <string name="editor_close">Close</string>
-    <string name="editor_save">Save List</string>
-    <string name="editor_list_name">List name</string>
-    <string name="editor_task_name">Task Name</string>
-    <string name="editor_task_hint">What needs to be done?</string>
-    <string name="editor_add">Add</string>
-    <string name="editor_due_date">Due Date</string>
-    <string name="editor_due_none">None</string>
-    <string name="editor_set">Set</string>
-    <string name="editor_change">Change</string>
-    <string name="editor_clear">Clear</string>
-    <string name="editor_quick_list">Quick List</string>
-    <string name="editor_quick_list_desc">Compact 2-column layout</string>
-    <string name="editor_repeat">Repeat</string>
-    <string name="editor_repeat_desc">Repeating tasks re-open by themselves on their next day. Checking one off moves it to the following occurrence.</string>
-    <string name="editor_priority">Priority Level</string>
-    <string name="editor_suggested_labels">Suggested Labels</string>
-    <string name="editor_add_label">Add label</string>
-    <string name="editor_new_label">New label</string>
-    <string name="editor_discard_title">Discard changes?</string>
-    <string name="editor_discard_message">Tasks you added here are not saved until you tap Save List.</string>
-    <string name="editor_discard">Discard</string>
-    <string name="editor_keep_editing">Keep editing</string>
-    <string name="editor_label_name">Label name</string>
-
-    <string-array name="default_labels">
-        <item>Work</item>
-        <item>Urgent</item>
-        <item>Idea</item>
-        <item>Home</item>
-        <item>Shop</item>
-    </string-array>
-
-    <!-- Task row -->
-    <string name="task_move_up">Move up</string>
-    <string name="task_move_down">Move down</string>
-    <string name="task_remove">Remove task</string>
-    <string name="task_set_due">Set due date</string>
-    <string name="task_no_repeat">No repeat</string>
-
-    <!-- Repeat picker -->
-    <string name="repeat_never">Never</string>
-    <string name="repeat_daily">Every day</string>
-    <string name="repeat_weekly">Weekly</string>
-    <string name="repeat_weekdays">Weekdays</string>
-    <string name="repeat_weekends">Weekends</string>
-    <string name="repeat_all_days">All days</string>
-    <string name="repeat_pick_a_day">Pick at least one day, or this task will not repeat.</string>
-    <string name="repeat_done">Done</string>
-
     <!-- Share sheet and text selection. share_target_label is the name shown in those menus. -->
     <string name="share_target_label">Add to pintask</string>
-    <string name="share_title">Add to pintask</string>
-    <string name="share_list_label">List</string>
-    <string name="share_no_lists">No lists yet — this will create an Inbox list.</string>
     <string name="share_inbox_name">Inbox</string>
     <string name="share_added_to">Added to %1$s</string>
     <string name="share_nothing_to_add">Nothing to add</string>

@@ -26,3 +26,5 @@ rootProject.name = "pintask"
 include(":app")
 include(":wear")
 include(":shared")
+include(":shared-ui")
+include(":desktopApp")

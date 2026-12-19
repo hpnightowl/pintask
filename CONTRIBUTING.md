@@ -32,7 +32,9 @@ it fails silently. Install `:app` and `:wear` from the same build type, always.
 - `./gradlew :app:testDebugUnitTest` passes.
 - `./gradlew :app:lintRelease :wear:lintRelease` is clean. `NewApi` is `fatal` on purpose —
   an unguarded API call must never reach a release artifact.
-- New user-visible strings live in `strings.xml`, not inline in Compose.
+- New user-visible strings live in a `strings.xml`, not inline in Compose: screen text in
+  `shared-ui/src/commonMain/composeResources/values/strings.xml` (used as `Res.string.*`), and
+  text that only Android code shows (notifications, toasts) in `app/src/main/res/values/strings.xml`.
 - Logic in `data/model` stays pure and takes the current date as a parameter rather than
   calling `LocalDate.now()` internally, so it stays testable without a clock abstraction.
 - If you touch `data/backup`, the `.ptbk` format must stay backward compatible. The tests in

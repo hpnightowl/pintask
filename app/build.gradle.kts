@@ -74,11 +74,11 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.kotlinx.serialization.json)
-    implementation(libs.androidx.navigation.compose)
     implementation(libs.play.services.wearable)
     implementation(libs.kotlinx.coroutines.play.services)
     implementation(libs.androidx.work.runtime.ktx)
     implementation(project(":shared"))
+    implementation(project(":shared-ui"))
     implementation(libs.kotlinx.collections.immutable)
     coreLibraryDesugaring(libs.desugar.jdk.libs)
 

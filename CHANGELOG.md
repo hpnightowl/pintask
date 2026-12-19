@@ -19,7 +19,21 @@ Groundwork for desktop and iOS versions. No visible change. Phone `versionCode 1
 - Backup encryption now uses cryptography-kotlin instead of Google Tink. The `.ptbk` format is
   byte-for-byte the same: old backups restore, and backups made by this version restore in
   1.2.0.
+- The DataStore repository, the ViewModels and every screen moved into `:shared` and a new
+  Compose Multiplatform module, `:shared-ui`. Strings, fonts and icons the screens use are now
+  Compose resources. Android-only work (notifications, reminders, Wear, Storage Access
+  Framework backups) stays in `:app` and plugs in through small interfaces. Data is kept in
+  the same `pintask_data` DataStore file, so nothing is migrated.
+- Navigation uses type-safe routes from the multiplatform navigation library.
+- DataStore 1.1.7 → 1.3.0; Compose Multiplatform 1.13.0.
 - Kotlin 2.2.10 → 2.4.21.
+
+### Added
+
+- `:desktopApp`, a desktop version (Windows, macOS, Linux) of the same screens. Not
+  distributed yet; run it with `./gradlew :desktopApp:run`.
+- An iOS entry point (`MainViewController`) in `:shared-ui`, for an Xcode app to host. Not
+  built yet: iOS needs a macOS host.
 
 ## [1.2.0] — unreleased
 

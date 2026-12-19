@@ -23,3 +23,5 @@ wear/release/
 app/build
 wear/build
 shared/build
+shared-ui/build
+desktopApp/build

@@ -8,7 +8,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -16,6 +15,8 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hpnightowl.pintask.R
+import com.hpnightowl.pintask.appContainer
+import com.hpnightowl.pintask.ui.rememberIsDarkTheme
 import com.hpnightowl.pintask.ui.screen.ShareScreen
 import com.hpnightowl.pintask.ui.theme.PintaskTheme
 import com.hpnightowl.pintask.viewmodel.ShareViewModel
@@ -44,17 +45,16 @@ class ShareActivity : ComponentActivity() {
         }
 
         setContent {
-            val themeViewModel: ThemeViewModel = viewModel()
-            val shareViewModel: ShareViewModel = viewModel()
+            val services = appContainer.appServices
+            val themeViewModel: ThemeViewModel = viewModel { ThemeViewModel(services.taskRepository) }
+            val shareViewModel: ShareViewModel = viewModel {
+                ShareViewModel(services.taskRepository, services.pinnedLists, services.applicationScope)
+            }
             val themeMode by themeViewModel.themeMode.collectAsStateWithLifecycle()
             val dynamicColor by themeViewModel.dynamicColor.collectAsStateWithLifecycle()
             val uiState by shareViewModel.uiState.collectAsStateWithLifecycle()
 
-            val isDark = when (themeMode) {
-                "dark" -> true
-                "light" -> false
-                else -> isSystemInDarkTheme()
-            }
+            val isDark = rememberIsDarkTheme(themeMode)
 
             LaunchedEffect(isDark) {
                 enableEdgeToEdge(
