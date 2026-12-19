@@ -15,6 +15,9 @@ app. Phone and Wear OS, no account, no server, no network permission.
   optimistic tick so it responds instantly and a manual sync when you want to force a re-read.
 - **Encrypted backup and restore** — AES-256-GCM to any location the Storage Access
   Framework can reach, including cloud providers. Optional daily auto-sync.
+- **Add from anywhere** — share text or a link to *Add to pintask*, or select text in any app
+  and pick *Add to pintask* from the selection menu. A small card opens over the app you were
+  in, with a list picker that remembers your last choice.
 
 ## Build
 

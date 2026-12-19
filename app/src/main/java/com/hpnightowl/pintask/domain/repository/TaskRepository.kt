@@ -12,6 +12,9 @@ interface TaskRepository {
     val dynamicColor: Flow<Boolean>
     val customLabels: Flow<ImmutableList<String>>
 
+    /** The list the share sheet last added to, so the next share defaults to it. */
+    val lastShareListId: Flow<String?>
+
     suspend fun saveList(list: TaskList)
 
     suspend fun deleteList(id: String)
@@ -39,6 +42,8 @@ interface TaskRepository {
     suspend fun setDynamicColor(enabled: Boolean)
 
     suspend fun addCustomLabel(label: String)
+
+    suspend fun setLastShareListId(id: String)
 
     suspend fun exportData(): AppData
 

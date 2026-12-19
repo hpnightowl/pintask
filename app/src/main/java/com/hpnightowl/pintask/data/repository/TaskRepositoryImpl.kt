@@ -39,6 +39,7 @@ private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(na
 private val APP_DATA_KEY = stringPreferencesKey("app_data")
 private val THEME_KEY = stringPreferencesKey("theme_mode")
 private val DYNAMIC_COLOR_KEY = booleanPreferencesKey("dynamic_color")
+private val LAST_SHARE_LIST_KEY = stringPreferencesKey("last_share_list_id")
 
 class TaskRepositoryImpl(private val context: Context, syncScope: CoroutineScope) : TaskRepository {
     private val mutex = Mutex()
@@ -78,6 +79,9 @@ class TaskRepositoryImpl(private val context: Context, syncScope: CoroutineScope
     override val dynamicColor: Flow<Boolean> =
         context.dataStore.data.catch { emit(emptyPreferences()) }
             .map { it[DYNAMIC_COLOR_KEY] ?: false }
+
+    override val lastShareListId: Flow<String?> =
+        context.dataStore.data.catch { emit(emptyPreferences()) }.map { it[LAST_SHARE_LIST_KEY] }
 
     // Decoding and encoding the whole task graph is not cheap, and callers reach this from
     // viewModelScope (Dispatchers.Main.immediate), so both sides move to the IO dispatcher.
@@ -260,6 +264,10 @@ class TaskRepositoryImpl(private val context: Context, syncScope: CoroutineScope
         val data = readData()
         if (data.customLabels.any { it.equals(trimmed, ignoreCase = true) }) return@withLock
         writeData(data.copy(customLabels = (data.customLabels + trimmed).toImmutableList()))
+    }
+
+    override suspend fun setLastShareListId(id: String) {
+        context.dataStore.edit { it[LAST_SHARE_LIST_KEY] = id }
     }
 
     override suspend fun exportData(): AppData = readData()

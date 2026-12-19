@@ -49,6 +49,23 @@ Not shown to users; it only labels the release in the console.
 1.0.0 (10) — initial release
 ```
 
+### 1.2.0 (phone 13, wear 14)
+
+Release name:
+
+```
+1.2.0 (13) — share to pintask
+```
+
+Release notes (under 300 chars):
+
+```
+New: add tasks from any app.
+• Share text or a link → "Add to pintask"
+• Select text anywhere → "Add to pintask" in the menu
+Pick the list in a small card without leaving the app you're in. Still no account, no server and no network permission.
+```
+
 ### Release notes (user-facing, ≤500 chars per language)
 
 Play counts characters per language and the limit is hard. This is 443.

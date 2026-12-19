@@ -16,7 +16,7 @@ android {
         minSdk = 26
         targetSdk = 37
         // Must stay above :app's code — Play requires the Wear artifact to be higher.
-        versionCode = 12
+        versionCode = 14
         versionName = "1.0.1"
     }
 

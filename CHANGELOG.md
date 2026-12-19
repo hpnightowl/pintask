@@ -6,6 +6,30 @@ Play's 500-character limit — see [PLAY_STORE.md](PLAY_STORE.md).
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] — unreleased
+
+Capture tasks from other apps. Phone `versionCode 13`, Wear `versionCode 14`.
+
+### Added
+
+- **Share to pintask.** pintask appears in the Android share sheet for text and links. Sharing
+  opens a small card over the current app with the text filled in and a list picker; the
+  page title and URL from a browser are joined into one task.
+- **"Add to pintask" in the text-selection menu** (`ACTION_PROCESS_TEXT`), so selected text in
+  any app becomes a task in two taps. The selected text is left unchanged.
+- The card defaults to the list you last shared to, then your first pinned list. With no lists
+  yet, the first share creates an *Inbox* list.
+
+### Security
+
+- The share entry point is a separate activity that reads only text extras from the incoming
+  intent, caps them at 500 characters and strips control characters. It never reads streams
+  or forwards the intent. No new permissions.
+
+### Fixed
+
+- Wear `versionCode` was equal to the phone's (12) instead of above it, which Play rejects.
+
 ## [1.0.1] — unreleased
 
 Home screen polish, plus the responsiveness work behind it. Phone `versionCode 11`, Wear

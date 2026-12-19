@@ -169,6 +169,15 @@
     <string name="repeat_pick_a_day">Pick at least one day, or this task will not repeat.</string>
     <string name="repeat_done">Done</string>
 
+    <!-- Share sheet and text selection. share_target_label is the name shown in those menus. -->
+    <string name="share_target_label">Add to pintask</string>
+    <string name="share_title">Add to pintask</string>
+    <string name="share_list_label">List</string>
+    <string name="share_no_lists">No lists yet — this will create an Inbox list.</string>
+    <string name="share_inbox_name">Inbox</string>
+    <string name="share_added_to">Added to %1$s</string>
+    <string name="share_nothing_to_add">Nothing to add</string>
+
     <string name="error_bad_key">That recovery key does not match this backup.</string>
     <string name="error_bad_format">This is not a pintask backup file.</string>
     <string name="error_unsupported_format">This backup was made by a newer version of pintask.</string>
