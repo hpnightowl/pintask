@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Privacy Policy — pintask</title>
+  <meta name="description" content="pintask's privacy policy: no accounts, no tracking, no network permission. Your task and water-tracking data stays on your device." />
+  <link rel="icon" href="assets/logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <nav class="site-nav">
+    <div class="wrap">
+      <a class="brand" href="index.html">
+        <img src="assets/logo.png" alt="" width="32" height="32" />
+        pintask
+      </a>
+      <button class="nav-toggle" aria-label="Menu" aria-expanded="false">&#9776;</button>
+      <div class="nav-links">
+        <a href="index.html#features">Features</a>
+        <a href="index.html#screenshots">Screenshots</a>
+        <a href="changelog.html">Changelog</a>
+        <a href="privacy.html" aria-current="page">Privacy</a>
+        <a class="nav-cta" href="https://play.google.com/store/apps/details?id=com.hpnightowl.pintask">Get it on Google Play</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="page-header">
+    <div class="wrap">
+      <p class="eyebrow">Privacy Policy</p>
+      <h1>Privacy, plainly explained</h1>
+      <p>Last updated 20 December 2026</p>
+    </div>
+  </header>
+
+  <main class="content">
+    <p>pintask is built privacy-first. This policy explains, plainly, what the app does and does not do with your data.</p>
+
+    <h2>The short version</h2>
+    <ul>
+      <li><strong>No accounts.</strong> pintask never asks you to sign in or create an account.</li>
+      <li><strong>No tracking, no ads, no analytics.</strong> There are no third-party advertising or analytics SDKs in the app.</li>
+      <li><strong>No network access.</strong> The app does not request the <code>INTERNET</code> permission. Your data cannot be transmitted off your device by pintask.</li>
+      <li><strong>Your data stays on your device.</strong> All lists, tasks and water-tracking data are stored locally in the app's private storage.</li>
+    </ul>
+
+    <h2>What data pintask stores</h2>
+    <p>pintask stores only the content you create:</p>
+    <ul>
+      <li>Task lists and tasks (names, priorities, labels, due dates, completion state).</li>
+      <li>Water tracking data, if you use it: your daily goal, glass size, and today's log of drinks.</li>
+      <li>Your app preferences (theme, dynamic-color choice, home screen layout, water reminder settings).</li>
+      <li>A backup recovery key, if you choose to enable encrypted backups.</li>
+      <li>A local security audit log recording backup-related events (event type and timestamp only — never the content of your tasks).</li>
+    </ul>
+    <p>All of the above is kept in the app's private, sandboxed storage on your device.</p>
+
+    <h2>Backups you create</h2>
+    <p>pintask lets you create an optional <strong>end-to-end encrypted backup</strong> file. If you use this feature:</p>
+    <ul>
+      <li>The backup is encrypted on your device with AES-256-GCM before it is written anywhere. The encryption key is derived from a recovery key generated on your device.</li>
+      <li>You choose where the backup file goes using Android's system file picker (for example: local storage, or a cloud provider you already have installed such as Google Drive). pintask itself does not upload anything — it only hands the encrypted file to the destination you pick.</li>
+      <li>Only someone with your recovery key can decrypt a backup. If you lose the recovery key, the backup cannot be recovered — by you, by us, or by anyone.</li>
+    </ul>
+
+    <h2>The Wear OS companion</h2>
+    <p>If you install the Wear OS app, your lists are synced to your watch over the Android Wear Data Layer, directly between your phone and your paired watch. This data does not pass through pintask servers (there are none).</p>
+
+    <h2>Permissions pintask uses</h2>
+    <ul>
+      <li><strong>Notifications</strong> (<code>POST_NOTIFICATIONS</code>) — to show your pinned lists, and your water reminders, as notifications. This is a core feature of the app.</li>
+      <li><strong>Run after restart</strong> (<code>RECEIVE_BOOT_COMPLETED</code>) — to restore your pinned notifications and scheduled water reminders after your device reboots.</li>
+      <li><strong>Full-screen intent</strong> (<code>USE_FULL_SCREEN_INTENT</code>) — only used if you turn on the optional "Full-screen reminder" setting for water reminders, so the reminder can show over a locked screen the way an alarm does. Off by default.</li>
+    </ul>
+    <div class="policy-note">
+      pintask does <strong>not</strong> request location, contacts, camera, microphone (beyond the system voice-input dialog on Wear, which returns text to the app), or network permissions.
+    </div>
+
+    <h2>Data sharing</h2>
+    <p>pintask does not share your data with anyone. There is no server, no third party, and no data collection by the developer.</p>
+
+    <h2>Children</h2>
+    <p>pintask does not collect any personal data and is suitable for all ages.</p>
+
+    <h2>Contact</h2>
+    <p>Questions about this policy: <a href="mailto:iamhp2k@gmail.com">iamhp2k@gmail.com</a></p>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>&copy; <span id="year"></span> pintask</span>
+      <div class="foot-links">
+        <a href="changelog.html">Changelog</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="mailto:iamhp2k@gmail.com">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+</body>
+</html>
