@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>pintask — pin your task lists to the notification shade</title>
+  <meta
+    name="description"
+    content="pintask pins your task lists to the Android notification shade so you can check them off without opening an app. Recurring tasks, a water tracker, encrypted backup, Wear OS — no account, no ads, no network permission."
+  />
+  <link rel="icon" href="assets/logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <nav class="site-nav">
+    <div class="wrap">
+      <a class="brand" href="index.html">
+        <img src="assets/logo.png" alt="" width="32" height="32" />
+        pintask
+      </a>
+      <button class="nav-toggle" aria-label="Menu" aria-expanded="false">&#9776;</button>
+      <div class="nav-links">
+        <a href="index.html#features">Features</a>
+        <a href="index.html#screenshots">Screenshots</a>
+        <a href="changelog.html">Changelog</a>
+        <a href="privacy.html">Privacy</a>
+        <!-- Confirm this is the live listing URL once pintask is published under this applicationId. -->
+        <a class="nav-cta" href="https://play.google.com/store/apps/details?id=com.hpnightowl.pintask">Get it on Google Play</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">Android &middot; Wear OS &middot; Desktop</p>
+        <h1>Pin your tasks.<br />Check them off <span>without opening an app.</span></h1>
+        <p class="lead">
+          pintask turns your task lists into checkable notifications — pinned to the shade,
+          always one glance away. No account, no ads, no server. Your data stays on your
+          device.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.hpnightowl.pintask">Get it on Google Play</a>
+          <a class="btn btn-ghost" href="#features">See what it does</a>
+        </div>
+        <div class="trust-row">
+          <span>&#128274; No account</span>
+          <span>&#128683; No ads or trackers</span>
+          <span>&#128241; No network permission</span>
+        </div>
+      </div>
+      <div class="hero-art">
+        <div class="phone-frame">
+          <img src="assets/screenshots/home.png" alt="pintask home screen with pinned task lists" loading="eager" />
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Features</p>
+        <h2>Everything a task list needs, nothing it doesn't</h2>
+        <p>Built for checking things off fast, not for feeds, streaks or accounts.</p>
+      </div>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="icon">&#128204;</div>
+          <h3>Pinned lists</h3>
+          <p>An ongoing notification per list, with checkable rows and paging when a list runs past five tasks.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">&#128257;</div>
+          <h3>Recurring tasks</h3>
+          <p>Repeat every day, or on chosen weekdays. A completed task moves to its next occurrence and reopens itself on the day.</p>
+        </div>
+        <div class="feature-card new">
+          <div class="icon">&#128167;</div>
+          <h3>Water tracker</h3>
+          <p>A daily goal, glass size, and today's log. Pace-based reminders only when you're behind — heads-up, pinned progress, or an optional full-screen alert.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">&#9201;</div>
+          <h3>Due dates and reminders</h3>
+          <p>A heads-up notification the day before a due task, scheduled reliably with WorkManager.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">&#127991;</div>
+          <h3>Priorities and labels</h3>
+          <p>Flag what matters with priorities and labels, in a compact two-column quick-list layout.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">&#8984;</div>
+          <h3>Add from anywhere</h3>
+          <p>Share text or a link to pintask, or select text in any app and pick "Add to pintask" from the menu.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">&#8986;</div>
+          <h3>Wear OS companion</h3>
+          <p>View pinned lists and tick tasks off from your watch, with an optimistic tick that responds instantly.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">&#128272;</div>
+          <h3>Encrypted backup</h3>
+          <p>AES-256-GCM backups to any destination the Storage Access Framework can reach, including your own cloud. Optional daily auto-sync.</p>
+        </div>
+        <div class="feature-card new">
+          <div class="icon">&#10024;</div>
+          <h3>New home look (preview)</h3>
+          <p>An opt-in alternate Home screen — big percentage, a day strip, a raised add button — built on the same shared code across Android and desktop.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="screenshots">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Screenshots</p>
+        <h2>A quick look around</h2>
+      </div>
+    </div>
+    <div class="gallery">
+      <figure>
+        <div class="phone-frame"><img src="assets/screenshots/home.png" alt="Home screen with pinned lists" loading="lazy" /></div>
+        <figcaption>Home</figcaption>
+      </figure>
+      <figure>
+        <div class="phone-frame"><img src="assets/screenshots/notification-shade.png" alt="A pinned list as a checkable notification" loading="lazy" /></div>
+        <figcaption>Pinned notification</figcaption>
+      </figure>
+      <figure>
+        <div class="phone-frame"><img src="assets/screenshots/editor.png" alt="The task list editor" loading="lazy" /></div>
+        <figcaption>Editor</figcaption>
+      </figure>
+      <figure>
+        <div class="phone-frame"><img src="assets/screenshots/settings.png" alt="Settings screen" loading="lazy" /></div>
+        <figcaption>Settings</figcaption>
+      </figure>
+      <figure>
+        <div class="phone-frame"><img src="assets/screenshots/home-light.png" alt="Home screen in light theme" loading="lazy" /></div>
+        <figcaption>Light theme</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="privacy-band">
+    <div class="wrap">
+      <div class="stat">
+        <h3>0</h3>
+        <p>Accounts required</p>
+      </div>
+      <div class="stat">
+        <h3>0</h3>
+        <p>Ad or analytics SDKs</p>
+      </div>
+      <div class="stat">
+        <h3>0</h3>
+        <p>Servers pintask runs</p>
+      </div>
+      <div class="stat">
+        <h3>100%</h3>
+        <p>Your data, on your device</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <h2>Give your tasks a place that doesn't need opening.</h2>
+    <p>Free, no account, and it works the same on your watch.</p>
+    <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.hpnightowl.pintask">Get it on Google Play</a>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <span>&copy; <span id="year"></span> pintask</span>
+      <div class="foot-links">
+        <a href="changelog.html">Changelog</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="mailto:iamhp2k@gmail.com">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+</body>
+</html>

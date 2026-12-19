@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Changelog — pintask</title>
+  <meta name="description" content="What's new in pintask, release by release." />
+  <link rel="icon" href="assets/logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <nav class="site-nav">
+    <div class="wrap">
+      <a class="brand" href="index.html">
+        <img src="assets/logo.png" alt="" width="32" height="32" />
+        pintask
+      </a>
+      <button class="nav-toggle" aria-label="Menu" aria-expanded="false">&#9776;</button>
+      <div class="nav-links">
+        <a href="index.html#features">Features</a>
+        <a href="index.html#screenshots">Screenshots</a>
+        <a href="changelog.html" aria-current="page">Changelog</a>
+        <a href="privacy.html">Privacy</a>
+        <a class="nav-cta" href="https://play.google.com/store/apps/details?id=com.hpnightowl.pintask">Get it on Google Play</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="page-header">
+    <div class="wrap">
+      <p class="eyebrow">Changelog</p>
+      <h1>What's new in pintask</h1>
+      <p>Notable changes, release by release. Follows <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a> and <a href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
+    </div>
+  </header>
+
+  <main class="content">
+    <article class="release">
+      <div class="release-head">
+        <h2>1.4.0</h2>
+      </div>
+      <p class="release-summary">A water tracker, and a preview of a redesigned Home screen.</p>
+      <div class="change-group added">
+        <h3>Added</h3>
+        <ul>
+          <li>Water tracker: daily goal, glass size, and a log of today's drinks, from a new Water screen reachable from Home. Pace-based reminders (only when behind the daily goal) as a heads-up notification with a "+glass" and "Snooze 30 min" action, an opt-in full-screen alert over the lock screen, and an opt-in pinned/ongoing notification showing live progress with its own "+glass" action.</li>
+          <li>Settings &rsaquo; Appearance &rsaquo; "New home look (preview)": an opt-in, off-by-default alternate Home screen (big percentage, a day strip, a raised add button) built on the same shared Compose code as the Android, desktop and (future) iOS apps. Classic Home remains the default.</li>
+        </ul>
+      </div>
+      <div class="change-group changed">
+        <h3>Changed</h3>
+        <ul>
+          <li>A pinned task list's Android notification no longer shows tasks that are already ticked off.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="release">
+      <div class="release-head">
+        <h2>1.3.0</h2>
+      </div>
+      <p class="release-summary">Groundwork for desktop and iOS versions. No visible change.</p>
+      <div class="change-group changed">
+        <h3>Changed</h3>
+        <ul>
+          <li>The data model, recurrence rules, restore merge and backup format moved into a new Kotlin Multiplatform module, <code>:shared</code> (Android, desktop, iOS).</li>
+          <li>Backup encryption now uses cryptography-kotlin instead of Google Tink. The <code>.ptbk</code> format is unchanged: old backups restore, and new backups restore in 1.2.0.</li>
+          <li>Every screen and ViewModel moved into <code>:shared</code> and a new Compose Multiplatform module, <code>:shared-ui</code>. Android-only work (notifications, reminders, Wear, backups) stays in <code>:app</code>.</li>
+          <li>Navigation uses type-safe routes from the multiplatform navigation library.</li>
+        </ul>
+      </div>
+      <div class="change-group added">
+        <h3>Added</h3>
+        <ul>
+          <li><code>:desktopApp</code>, a desktop version (Windows, macOS, Linux) of the same screens.</li>
+          <li>An iOS entry point in <code>:shared-ui</code>, for an Xcode app to host.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="release">
+      <div class="release-head">
+        <h2>1.2.0</h2>
+      </div>
+      <p class="release-summary">Capture tasks from other apps.</p>
+      <div class="change-group added">
+        <h3>Added</h3>
+        <ul>
+          <li><strong>Share to pintask.</strong> pintask appears in the Android share sheet for text and links, with a list picker that remembers your last choice.</li>
+          <li><strong>"Add to pintask" in the text-selection menu</strong> — selected text in any app becomes a task in two taps.</li>
+        </ul>
+      </div>
+      <div class="change-group security">
+        <h3>Security</h3>
+        <ul>
+          <li>The share entry point reads only text extras, caps them at 500 characters and strips control characters. No new permissions.</li>
+        </ul>
+      </div>
+      <div class="change-group fixed">
+        <h3>Fixed</h3>
+        <ul>
+          <li>Wear <code>versionCode</code> now correctly sits above the phone's.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="release">
+      <div class="release-head">
+        <h2>1.0.1</h2>
+      </div>
+      <p class="release-summary">Home screen polish, and the responsiveness work behind it.</p>
+      <div class="change-group added">
+        <h3>Added</h3>
+        <ul>
+          <li><strong>Expandable list previews.</strong> "+N more" now really expands the rest of a list in place.</li>
+          <li><strong>Swipe to delete</strong> a task on Home, with an undo snackbar.</li>
+        </ul>
+      </div>
+      <div class="change-group changed">
+        <h3>Changed</h3>
+        <ul>
+          <li>Lists on Home are grouped into cards.</li>
+          <li>Priority badges now appear only where a priority was actually chosen.</li>
+          <li>Task rows expose a checkbox role for TalkBack.</li>
+        </ul>
+      </div>
+      <div class="change-group fixed">
+        <h3>Fixed</h3>
+        <ul>
+          <li>Tasks beyond the fifth in a list were unreachable from Home.</li>
+          <li>The inline "Add task" field could open behind the keyboard.</li>
+          <li>A cold start briefly showed "No lists yet" before saved data loaded.</li>
+        </ul>
+      </div>
+      <div class="change-group performance">
+        <h3>Performance</h3>
+        <ul>
+          <li>Saving no longer blocks the main thread; reads and writes run on the IO dispatcher.</li>
+          <li>Watch sync no longer blocks saving.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="release">
+      <div class="release-head">
+        <h2>1.0.0</h2>
+      </div>
+      <p class="release-summary">First public release.</p>
+      <div class="change-group added">
+        <h3>Added</h3>
+        <ul>
+          <li><strong>Pinned lists.</strong> An ongoing notification per list, with checkable rows. Tick things off without opening the app.</li>
+          <li><strong>Recurring tasks</strong> that repeat daily or on chosen weekdays.</li>
+          <li><strong>Due dates and reminders</strong>, with a heads-up the day before.</li>
+          <li><strong>Priorities, labels and search.</strong></li>
+          <li><strong>Wear OS companion</strong> — view pinned lists and tick tasks from the watch.</li>
+          <li><strong>Encrypted backup and restore</strong> with AES-256-GCM and a per-device recovery key.</li>
+          <li>Light, dark and system themes, with optional Material You dynamic colour.</li>
+        </ul>
+      </div>
+      <div class="change-group security">
+        <h3>Security</h3>
+        <ul>
+          <li>No <code>INTERNET</code> permission, no analytics, no ad SDKs. All data stays on the device unless you explicitly export a backup.</li>
+          <li>The recovery key is generated from <code>SecureRandom</code> and stored wrapped by a non-extractable Android Keystore key.</li>
+        </ul>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>&copy; <span id="year"></span> pintask</span>
+      <div class="foot-links">
+        <a href="changelog.html">Changelog</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="mailto:iamhp2k@gmail.com">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+</body>
+</html>
