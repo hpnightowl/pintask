@@ -1,6 +1,6 @@
 # pintask Privacy Policy
 
-_Last updated: 23 July 2026_
+_Last updated: 20 December 2026_
 
 pintask is built privacy-first. This policy explains, plainly, what the app does and does not do with your data.
 
@@ -16,7 +16,8 @@ pintask is built privacy-first. This policy explains, plainly, what the app does
 pintask stores only the content you create:
 
 - Task lists and tasks (names, priorities, labels, due dates, completion state).
-- Your app preferences (theme, dynamic-color choice).
+- Water tracking data, if you use it: your daily goal, glass size, and today's log of drinks.
+- Your app preferences (theme, dynamic-color choice, home screen layout, water reminder settings).
 - A backup recovery key, if you choose to enable encrypted backups.
 - A local security audit log recording backup-related events (event type and timestamp only — never the content of your tasks).
 
@@ -36,8 +37,9 @@ If you install the Wear OS app, your lists are synced to your watch over the And
 
 ## Permissions pintask uses
 
-- **Notifications (`POST_NOTIFICATIONS`)** — to show your pinned lists as checkable notifications. This is the core feature of the app.
-- **Run after restart (`RECEIVE_BOOT_COMPLETED`)** — to restore your pinned notifications after your device reboots.
+- **Notifications (`POST_NOTIFICATIONS`)** — to show your pinned lists, and your water reminders, as notifications. This is a core feature of the app.
+- **Run after restart (`RECEIVE_BOOT_COMPLETED`)** — to restore your pinned notifications and scheduled water reminders after your device reboots.
+- **Full-screen intent (`USE_FULL_SCREEN_INTENT`)** — only used if you turn on the optional "Full-screen reminder" setting for water reminders, so the reminder can show over a locked screen the way an alarm does. Off by default.
 
 pintask does **not** request location, contacts, camera, microphone (beyond the system voice-input dialog on Wear, which returns text to the app), or network permissions.
 

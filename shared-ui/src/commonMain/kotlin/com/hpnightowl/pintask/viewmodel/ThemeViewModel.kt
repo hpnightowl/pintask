@@ -28,7 +28,15 @@ class ThemeViewModel(private val repository: TaskRepository) : ViewModel() {
         false
     )
 
+    val homeLayoutV2: StateFlow<Boolean> = repository.homeLayoutV2.stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5_000),
+        false
+    )
+
     fun setThemeMode(mode: String) = viewModelScope.launch { repository.setThemeMode(mode) }
 
     fun setDynamicColor(enabled: Boolean) = viewModelScope.launch { repository.setDynamicColor(enabled) }
+
+    fun setHomeLayoutV2(enabled: Boolean) = viewModelScope.launch { repository.setHomeLayoutV2(enabled) }
 }

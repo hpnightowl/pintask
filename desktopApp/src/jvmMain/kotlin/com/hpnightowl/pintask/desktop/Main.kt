@@ -7,6 +7,7 @@ import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import com.hpnightowl.pintask.data.repository.TaskRepositoryImpl
+import com.hpnightowl.pintask.data.repository.WaterRepositoryImpl
 import com.hpnightowl.pintask.domain.PinnedListNotifier
 import com.hpnightowl.pintask.ui.AppServices
 import com.hpnightowl.pintask.ui.LocalAppServices
@@ -45,6 +46,7 @@ fun main() {
     val services = AppServices(
         taskRepository = TaskRepositoryImpl(dataStore, Dispatchers.IO, applicationScope),
         pinnedLists = PinnedListNotifier.None,
+        waterRepository = WaterRepositoryImpl(dataStore, Dispatchers.IO),
         applicationScope = applicationScope,
     )
 

@@ -20,6 +20,7 @@ import com.hpnightowl.pintask.notification.PinNotificationManager
 import com.hpnightowl.pintask.ui.LocalAppServices
 import com.hpnightowl.pintask.ui.PintaskApp
 import com.hpnightowl.pintask.ui.screen.AndroidSettingsSections
+import com.hpnightowl.pintask.ui.screen.AndroidWaterSections
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -58,6 +59,7 @@ class MainActivity : ComponentActivity() {
                 PintaskApp(
                     versionName = BuildConfig.VERSION_NAME,
                     settingsSections = { AndroidSettingsSections() },
+                    waterSections = { settings, update -> AndroidWaterSections(settings, update) },
                     onDarkThemeChanged = { isDark ->
                         enableEdgeToEdge(
                             statusBarStyle = SystemBarStyle.auto(

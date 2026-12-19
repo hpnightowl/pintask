@@ -6,7 +6,6 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.graphics.Paint
 import android.os.Build
 import android.view.View
 import android.widget.RemoteViews
@@ -19,22 +18,18 @@ import com.hpnightowl.pintask.data.model.TaskList
 import com.hpnightowl.pintask.data.model.Urgency
 import com.hpnightowl.pintask.data.model.dueLabel
 import com.hpnightowl.pintask.data.model.isRepeating
-import com.hpnightowl.pintask.data.model.rank
+import com.hpnightowl.pintask.data.model.pinnedPageCount
+import com.hpnightowl.pintask.data.model.pinnedTasks
 import com.hpnightowl.pintask.data.model.urgency
 import com.hpnightowl.pintask.domain.repository.TaskRepository
 import com.hpnightowl.pintask.receiver.NotificationActionReceiver
 import kotlin.math.abs
-import kotlin.math.ceil
 
 object PinNotificationManager {
     const val CHANNEL_ID = "pintask_pinned"
     const val REMINDER_CHANNEL_ID = "pintask_reminders"
 
     private const val REPEAT_GLYPH = "↻"
-
-    private const val DONE_ALPHA = 0.55f
-    private const val BASE_PAINT_FLAGS = Paint.ANTI_ALIAS_FLAG
-    private const val DONE_PAINT_FLAGS = Paint.ANTI_ALIAS_FLAG or Paint.STRIKE_THRU_TEXT_FLAG
 
     private val rowIds = intArrayOf(R.id.row0, R.id.row1, R.id.row2, R.id.row3)
     private val chkIds = intArrayOf(R.id.chk0, R.id.chk1, R.id.chk2, R.id.chk3)
@@ -126,11 +121,12 @@ object PinNotificationManager {
     }
 
     private fun buildNotification(context: Context, list: TaskList): Notification {
-        val sorted = list.tasks.sortedWith(compareBy({ it.isDone }, { it.urgency().rank() }))
+        // Open tasks only: ticking one off here removes it from the shade (it stays in the app).
+        val open = list.pinnedTasks()
         val perPage = TaskRepository.TASKS_PER_PAGE
-        val totalPages = maxOf(1, ceil(sorted.size.toFloat() / perPage).toInt())
+        val totalPages = list.pinnedPageCount(perPage)
         val page = list.notificationPage.coerceIn(0, totalPages - 1)
-        val tasksOnPage = sorted.drop(page * perPage).take(perPage)
+        val tasksOnPage = open.drop(page * perPage).take(perPage)
 
         val views = RemoteViews(context.packageName, R.layout.notification_pin_list)
 
@@ -189,17 +185,7 @@ object PinNotificationManager {
     private fun bindTaskRow(context: Context, views: RemoteViews, index: Int, task: Task, listId: String) {
         val text = if (task.isRepeating) "$REPEAT_GLYPH ${task.text}" else task.text
         views.setTextViewText(txtIds[index], text)
-        views.setImageViewResource(
-            chkIds[index],
-            if (task.isDone) R.drawable.ic_check_done else R.drawable.ic_check_empty
-        )
-
-        views.setInt(
-            txtIds[index],
-            "setPaintFlags",
-            if (task.isDone) DONE_PAINT_FLAGS else BASE_PAINT_FLAGS
-        )
-        views.setFloat(txtIds[index], "setAlpha", if (task.isDone) DONE_ALPHA else 1f)
+        views.setImageViewResource(chkIds[index], R.drawable.ic_check_empty)
 
         bindDueBadge(views, index, task)
 
@@ -221,7 +207,7 @@ object PinNotificationManager {
 
     private fun bindDueBadge(views: RemoteViews, index: Int, task: Task) {
         val badgeId = badgeIds[index]
-        val background = when (if (task.isDone) Urgency.NONE else task.urgency()) {
+        val background = when (task.urgency()) {
             Urgency.OVERDUE -> {
                 R.drawable.bg_notif_badge_overdue
             }

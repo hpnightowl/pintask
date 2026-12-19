@@ -25,3 +25,6 @@ wear/build
 shared/build
 shared-ui/build
 desktopApp/build
+
+# Scratch output from agent tooling (e.g. the play-policy-insights skill) — never source.
+.scratch/

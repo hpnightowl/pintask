@@ -30,3 +30,16 @@ internal actual fun weekdayName(day: DayOfWeek, narrow: Boolean): String {
     val symbols = if (narrow) formatter.veryShortWeekdaySymbols else formatter.shortWeekdaySymbols
     return symbols[day.isoDayNumber % 7] as String
 }
+
+actual fun formatShortTime(time: kotlinx.datetime.LocalTime): String {
+    val components = NSDateComponents().apply {
+        hour = time.hour.toLong()
+        minute = time.minute.toLong()
+    }
+    val nsDate = NSCalendar.currentCalendar.dateFromComponents(components) ?: return time.toString()
+    val formatter = NSDateFormatter().apply {
+        dateStyle = NSDateFormatterNoStyle
+        timeStyle = platform.Foundation.NSDateFormatterShortStyle
+    }
+    return formatter.stringFromDate(nsDate)
+}

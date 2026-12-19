@@ -11,6 +11,7 @@ import com.hpnightowl.pintask.data.model.Task
 import com.hpnightowl.pintask.data.model.TaskList
 import com.hpnightowl.pintask.data.model.applyRollover
 import com.hpnightowl.pintask.data.model.completed
+import com.hpnightowl.pintask.data.model.pinnedPageCount
 import com.hpnightowl.pintask.data.model.today
 import com.hpnightowl.pintask.domain.repository.TaskRepository
 import com.hpnightowl.pintask.domain.repository.TaskRepository.Companion.TASKS_PER_PAGE
@@ -28,12 +29,12 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
-import kotlin.math.ceil
 import kotlin.time.Clock
 
 private val APP_DATA_KEY = stringPreferencesKey("app_data")
 private val THEME_KEY = stringPreferencesKey("theme_mode")
 private val DYNAMIC_COLOR_KEY = booleanPreferencesKey("dynamic_color")
+private val HOME_LAYOUT_V2_KEY = booleanPreferencesKey("home_layout_v2")
 private val LAST_SHARE_LIST_KEY = stringPreferencesKey("last_share_list_id")
 
 /**
@@ -100,6 +101,10 @@ class TaskRepositoryImpl(
     override val dynamicColor: Flow<Boolean> =
         dataStore.data.catch { emit(emptyPreferences()) }
             .map { it[DYNAMIC_COLOR_KEY] ?: false }
+
+    override val homeLayoutV2: Flow<Boolean> =
+        dataStore.data.catch { emit(emptyPreferences()) }
+            .map { it[HOME_LAYOUT_V2_KEY] ?: false }
 
     override val lastShareListId: Flow<String?> =
         dataStore.data.catch { emit(emptyPreferences()) }.map { it[LAST_SHARE_LIST_KEY] }
@@ -260,7 +265,7 @@ class TaskRepositoryImpl(
             data.copy(
                 lists = data.lists.map { list ->
                     if (list.id != listId) return@map list
-                    val maxPage = maxOf(0, ceil(list.tasks.size.toFloat() / TASKS_PER_PAGE).toInt() - 1)
+                    val maxPage = list.pinnedPageCount(TASKS_PER_PAGE) - 1
                     list.copy(notificationPage = (list.notificationPage + delta).coerceIn(0, maxPage))
                 }.toImmutableList()
             )
@@ -277,6 +282,10 @@ class TaskRepositoryImpl(
 
     override suspend fun setDynamicColor(enabled: Boolean) {
         dataStore.edit { it[DYNAMIC_COLOR_KEY] = enabled }
+    }
+
+    override suspend fun setHomeLayoutV2(enabled: Boolean) {
+        dataStore.edit { it[HOME_LAYOUT_V2_KEY] = enabled }
     }
 
     override suspend fun addCustomLabel(label: String) = mutex.withLock {

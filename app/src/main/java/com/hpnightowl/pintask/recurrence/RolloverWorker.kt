@@ -5,6 +5,7 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.hpnightowl.pintask.appContainer
 import com.hpnightowl.pintask.notification.PinNotificationManager
+import com.hpnightowl.pintask.water.WaterScheduler
 
 class RolloverWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
@@ -22,6 +23,8 @@ class RolloverWorker(context: Context, params: WorkerParameters) : CoroutineWork
             changed
                 .filter { it.isPinned }
                 .forEach { PinNotificationManager.updateList(context, it) }
+            // A new day: today's water starts from zero, and reminders follow the new day's pace.
+            WaterScheduler.refresh(context)
         }
     }
 }

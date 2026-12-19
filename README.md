@@ -189,7 +189,9 @@ To report a vulnerability, see [SECURITY.md](SECURITY.md). Please do not open a 
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Release history is in [CHANGELOG.md](CHANGELOG.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md). Release history is in [CHANGELOG.md](CHANGELOG.md). The
+Kotlin Multiplatform rewrite and the water tracker have a working log of decisions and problems
+hit along the way in [DEVLOG.md](DEVLOG.md).
 
 ## License
 

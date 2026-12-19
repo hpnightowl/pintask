@@ -13,8 +13,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.hpnightowl.pintask.ui.screen.EditorScreen
+import com.hpnightowl.pintask.ui.screen.HabitStyleHomeRoute
 import com.hpnightowl.pintask.ui.screen.HomeRoute
 import com.hpnightowl.pintask.ui.screen.SettingsScreen
+import com.hpnightowl.pintask.ui.screen.WaterPlatformSections
+import com.hpnightowl.pintask.ui.screen.WaterScreen
 import com.hpnightowl.pintask.ui.theme.PintaskTheme
 import com.hpnightowl.pintask.viewmodel.ThemeViewModel
 import kotlinx.serialization.Serializable
@@ -29,6 +32,9 @@ internal data class EditorDestination(val listId: String? = null)
 @Serializable
 internal data object SettingsDestination
 
+@Serializable
+internal data object WaterDestination
+
 /** Resolves the stored theme preference ("system", "light" or "dark") against the system. */
 @Composable
 fun rememberIsDarkTheme(themeMode: String): Boolean = when (themeMode) {
@@ -42,18 +48,21 @@ fun rememberIsDarkTheme(themeMode: String): Boolean = when (themeMode) {
  * be provided by the caller.
  *
  * @param settingsSections platform-only Settings sections, placed between Appearance and Support.
+ * @param waterSections platform-only Water settings (reminders, notifications), placed last.
  * @param onDarkThemeChanged lets a platform restyle its own chrome (Android's system bars).
  */
 @Composable
 fun PintaskApp(
     versionName: String,
     settingsSections: @Composable ColumnScope.() -> Unit = {},
+    waterSections: WaterPlatformSections = { _, _ -> },
     onDarkThemeChanged: (Boolean) -> Unit = {},
 ) {
     val services = LocalAppServices.current
     val themeViewModel: ThemeViewModel = viewModel { ThemeViewModel(services.taskRepository) }
     val themeMode by themeViewModel.themeMode.collectAsStateWithLifecycle()
     val dynamicColor by themeViewModel.dynamicColor.collectAsStateWithLifecycle()
+    val homeLayoutV2 by themeViewModel.homeLayoutV2.collectAsStateWithLifecycle()
     val isDark = rememberIsDarkTheme(themeMode)
 
     val currentOnDarkThemeChanged by rememberUpdatedState(onDarkThemeChanged)
@@ -64,10 +73,19 @@ fun PintaskApp(
 
         NavHost(navController = navController, startDestination = HomeDestination) {
             composable<HomeDestination> {
-                HomeRoute(
-                    onNavigateToEditor = { listId -> navController.navigate(EditorDestination(listId)) },
-                    onNavigateToSettings = { navController.navigate(SettingsDestination) }
-                )
+                if (homeLayoutV2) {
+                    HabitStyleHomeRoute(
+                        onNavigateToEditor = { listId -> navController.navigate(EditorDestination(listId)) },
+                        onNavigateToSettings = { navController.navigate(SettingsDestination) },
+                        onNavigateToWater = { navController.navigate(WaterDestination) }
+                    )
+                } else {
+                    HomeRoute(
+                        onNavigateToEditor = { listId -> navController.navigate(EditorDestination(listId)) },
+                        onNavigateToSettings = { navController.navigate(SettingsDestination) },
+                        onNavigateToWater = { navController.navigate(WaterDestination) }
+                    )
+                }
             }
             composable<EditorDestination> { entry ->
                 EditorScreen(
@@ -79,7 +97,14 @@ fun PintaskApp(
                 SettingsScreen(
                     versionName = versionName,
                     onNavigateBack = { navController.popBackStack() },
+                    onOpenWater = { navController.navigate(WaterDestination) },
                     platformSections = settingsSections
+                )
+            }
+            composable<WaterDestination> {
+                WaterScreen(
+                    onNavigateBack = { navController.popBackStack() },
+                    platformSections = waterSections
                 )
             }
         }

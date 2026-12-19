@@ -43,4 +43,13 @@
     <string name="error_bad_format">This is not a pintask backup file.</string>
     <string name="error_unsupported_format">This backup was made by a newer version of pintask.</string>
     <string name="error_restore_generic">Could not read the backup file.</string>
+    <string name="water_channel_name">Water reminders</string>
+    <string name="water_channel_desc">Reminds you to drink when you fall behind your daily goal</string>
+    <string name="water_notif_title">Time for some water</string>
+    <string name="water_notif_text">%1$d of %2$d ml today</string>
+    <string name="water_notif_add">+%1$d ml</string>
+    <string name="water_notif_snooze">Snooze 30 min</string>
+    <string name="water_pinned_title">Water · %1$d / %2$d ml</string>
+    <string name="water_pinned_done">Goal reached for today</string>
+    <string name="water_pinned_left">%1$d ml to go</string>
 </resources>

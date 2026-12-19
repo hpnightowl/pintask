@@ -15,3 +15,8 @@ internal actual fun formatMediumDate(date: LocalDate): String = date.toJavaLocal
 
 internal actual fun weekdayName(day: DayOfWeek, narrow: Boolean): String = day.toJavaDayOfWeek()
     .getDisplayName(if (narrow) TextStyle.NARROW else TextStyle.SHORT, Locale.getDefault())
+
+private val timeFormatter = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
+
+actual fun formatShortTime(time: kotlinx.datetime.LocalTime): String =
+    java.time.LocalTime.of(time.hour, time.minute).format(timeFormatter)

@@ -51,3 +51,12 @@ fun Task.repeatLabel(): String? = when {
                 .joinToString(", ") { it.shortLabel() }
     }
 }
+
+/** A clock time in the device's short style ("9:05 PM", "21:05"). */
+expect fun formatShortTime(time: kotlinx.datetime.LocalTime): String
+
+/** [minuteOfDay] (minutes after midnight) as a short clock time. */
+fun formatMinuteOfDay(minuteOfDay: Int): String {
+    val m = minuteOfDay.coerceIn(0, 24 * 60 - 1)
+    return formatShortTime(kotlinx.datetime.LocalTime(m / 60, m % 60))
+}

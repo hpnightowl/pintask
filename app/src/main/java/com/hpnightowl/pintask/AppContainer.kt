@@ -10,15 +10,18 @@ import com.hpnightowl.pintask.data.model.AppData
 import com.hpnightowl.pintask.data.model.TaskList
 import com.hpnightowl.pintask.data.repository.TaskDataListener
 import com.hpnightowl.pintask.data.repository.TaskRepositoryImpl
+import com.hpnightowl.pintask.data.repository.WaterRepositoryImpl
 import com.hpnightowl.pintask.domain.PinnedListNotifier
 import com.hpnightowl.pintask.domain.repository.BackupRepository
 import com.hpnightowl.pintask.domain.repository.TaskRepository
+import com.hpnightowl.pintask.domain.repository.WaterRepository
 import com.hpnightowl.pintask.notification.PinNotificationManager
 import com.hpnightowl.pintask.recurrence.RolloverScheduler
 import com.hpnightowl.pintask.recurrence.RolloverWorker
 import com.hpnightowl.pintask.reminder.ReminderScheduler
 import com.hpnightowl.pintask.sync.WearSyncManager
 import com.hpnightowl.pintask.ui.AppServices
+import com.hpnightowl.pintask.water.WaterScheduler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -53,7 +56,14 @@ class AppContainer(private val context: Context) {
         override fun unpin(listId: String) = PinNotificationManager.unpinList(context, listId)
     }
 
-    val appServices = AppServices(taskRepository, pinnedLists, applicationScope)
+    /** Every water change reschedules the reminder check and refreshes the progress notification. */
+    val waterRepository: WaterRepository = WaterRepositoryImpl(
+        dataStore = context.dataStore,
+        ioDispatcher = Dispatchers.IO,
+        listener = { data -> WaterScheduler.apply(context, data) }
+    )
+
+    val appServices = AppServices(taskRepository, pinnedLists, waterRepository, applicationScope)
 
     val recoveryKeyManager: RecoveryKeyManager = RecoveryKeyManager(context)
     val backupRepository: BackupRepository =

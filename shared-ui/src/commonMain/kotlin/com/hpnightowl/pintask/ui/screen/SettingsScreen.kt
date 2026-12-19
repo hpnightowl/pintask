@@ -45,7 +45,10 @@ import com.hpnightowl.pintask.ui.resources.action_back
 import com.hpnightowl.pintask.ui.resources.ic_arrow_back
 import com.hpnightowl.pintask.ui.resources.ic_favorite
 import com.hpnightowl.pintask.ui.resources.ic_open_in_new
+import com.hpnightowl.pintask.ui.resources.ic_water_drop
 import com.hpnightowl.pintask.ui.resources.settings_appearance
+import com.hpnightowl.pintask.ui.resources.settings_home_layout_v2
+import com.hpnightowl.pintask.ui.resources.settings_home_layout_v2_desc
 import com.hpnightowl.pintask.ui.resources.settings_material_you
 import com.hpnightowl.pintask.ui.resources.settings_material_you_desc
 import com.hpnightowl.pintask.ui.resources.settings_sponsor
@@ -57,6 +60,9 @@ import com.hpnightowl.pintask.ui.resources.settings_theme_light
 import com.hpnightowl.pintask.ui.resources.settings_theme_system
 import com.hpnightowl.pintask.ui.resources.settings_title
 import com.hpnightowl.pintask.ui.resources.settings_version
+import com.hpnightowl.pintask.ui.resources.water_settings_row
+import com.hpnightowl.pintask.ui.resources.water_settings_row_desc
+import com.hpnightowl.pintask.ui.resources.water_title
 import com.hpnightowl.pintask.ui.theme.supportsDynamicColor
 import com.hpnightowl.pintask.viewmodel.ThemeViewModel
 import org.jetbrains.compose.resources.DrawableResource
@@ -74,6 +80,7 @@ private const val GITHUB_URL = "https://github.com/hpnightowl"
 fun SettingsScreen(
     versionName: String,
     onNavigateBack: () -> Unit,
+    onOpenWater: () -> Unit,
     platformSections: @Composable ColumnScope.() -> Unit = {}
 ) {
     val services = LocalAppServices.current
@@ -82,6 +89,7 @@ fun SettingsScreen(
     val themeViewModel: ThemeViewModel = viewModel { ThemeViewModel(services.taskRepository) }
     val themeMode by themeViewModel.themeMode.collectAsStateWithLifecycle()
     val dynamicColor by themeViewModel.dynamicColor.collectAsStateWithLifecycle()
+    val homeLayoutV2 by themeViewModel.homeLayoutV2.collectAsStateWithLifecycle()
     val uriHandler = LocalUriHandler.current
 
     Scaffold(
@@ -145,6 +153,22 @@ fun SettingsScreen(
                         dynamicColor
                     ) { themeViewModel.setDynamicColor(it) }
                 }
+                Spacer(Modifier.height(16.dp))
+                ToggleRow(
+                    stringResource(Res.string.settings_home_layout_v2),
+                    stringResource(Res.string.settings_home_layout_v2_desc),
+                    homeLayoutV2
+                ) { themeViewModel.setHomeLayoutV2(it) }
+            }
+
+            SectionLabel(stringResource(Res.string.water_title))
+            SettingsCard {
+                ActionRow(
+                    label = stringResource(Res.string.water_settings_row),
+                    icon = Res.drawable.ic_water_drop,
+                    subtitle = stringResource(Res.string.water_settings_row_desc),
+                    onClick = onOpenWater
+                )
             }
 
             platformSections()

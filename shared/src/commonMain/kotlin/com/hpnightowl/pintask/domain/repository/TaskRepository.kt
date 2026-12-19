@@ -10,6 +10,9 @@ interface TaskRepository {
     val lists: Flow<ImmutableList<TaskList>>
     val themeMode: Flow<String>
     val dynamicColor: Flow<Boolean>
+
+    /** Preview setting, Settings > Appearance: the big-percentage/day-strip Home layout. */
+    val homeLayoutV2: Flow<Boolean>
     val customLabels: Flow<ImmutableList<String>>
 
     /** The list the share sheet last added to, so the next share defaults to it. */
@@ -40,6 +43,8 @@ interface TaskRepository {
     suspend fun setThemeMode(mode: String)
 
     suspend fun setDynamicColor(enabled: Boolean)
+
+    suspend fun setHomeLayoutV2(enabled: Boolean)
 
     suspend fun addCustomLabel(label: String)
 

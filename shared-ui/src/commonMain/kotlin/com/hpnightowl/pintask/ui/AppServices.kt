@@ -3,6 +3,7 @@ package com.hpnightowl.pintask.ui
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.hpnightowl.pintask.domain.PinnedListNotifier
 import com.hpnightowl.pintask.domain.repository.TaskRepository
+import com.hpnightowl.pintask.domain.repository.WaterRepository
 import kotlinx.coroutines.CoroutineScope
 
 /**
@@ -12,6 +13,7 @@ import kotlinx.coroutines.CoroutineScope
 class AppServices(
     val taskRepository: TaskRepository,
     val pinnedLists: PinnedListNotifier,
+    val waterRepository: WaterRepository,
     /** Outlives every screen, for writes that must finish after the screen closes. */
     val applicationScope: CoroutineScope,
 )

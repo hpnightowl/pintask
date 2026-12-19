@@ -17,6 +17,8 @@
     <string name="settings_theme_dark">Dark</string>
     <string name="settings_material_you">Material You colors</string>
     <string name="settings_material_you_desc">Use system dynamic palette</string>
+    <string name="settings_home_layout_v2">New home look (preview)</string>
+    <string name="settings_home_layout_v2_desc">Big percentage, day strip and a raised add button</string>
 
     <string name="settings_backup">Backup &amp; Restore</string>
     <string name="settings_backup_desc">Backups are end-to-end encrypted with a recovery key. Save to a cloud file (Google Drive, etc.) to sync across your devices.</string>
@@ -140,4 +142,40 @@
         <item>Home</item>
         <item>Shop</item>
     </string-array>
+    <string name="water_title">Water</string>
+    <string name="water_card_label">WATER</string>
+    <string name="water_amount">%1$d ml</string>
+    <string name="water_of_goal">of %1$d ml</string>
+    <string name="water_progress">%1$d / %2$d ml</string>
+    <string name="water_add">+%1$d ml</string>
+    <string name="water_goal_done">Goal reached. Nice work.</string>
+    <string name="water_percent">%1$d percent of today's goal</string>
+    <string name="water_today">Today</string>
+    <string name="water_empty">Nothing logged yet today.</string>
+    <string name="water_remove">Remove</string>
+    <string name="water_entry">%1$s · %2$d ml</string>
+    <string name="water_settings">Settings</string>
+    <string name="water_goal">Daily goal</string>
+    <string name="water_glass">Glass size</string>
+    <string name="water_decrease">Less</string>
+    <string name="water_increase">More</string>
+    <string name="water_show_home">Show on Home</string>
+    <string name="water_show_home_desc">A progress card above your lists</string>
+    <string name="water_settings_row">Water tracker</string>
+    <string name="water_settings_row_desc">Daily goal, reminders and today's log</string>
+    <string name="water_reminders">Reminders</string>
+    <string name="water_remind">Remind me to drink</string>
+    <string name="water_remind_desc">Only when you fall behind your goal</string>
+    <string name="water_starts">Active from</string>
+    <string name="water_ends">Until</string>
+    <string name="water_fullscreen">Full-screen reminder</string>
+    <string name="water_fullscreen_desc">Shows over the lock screen when the screen is off</string>
+    <string name="water_fullscreen_blocked">Not allowed yet. Tap to allow it in Android settings.</string>
+    <string name="water_pinned">Show in notification panel</string>
+    <string name="water_pinned_desc">Today's progress with a +glass button</string>
+    <string name="water_test">Send a test reminder</string>
+    <string name="water_alert_title">Time for some water</string>
+    <string name="water_alert_progress">%1$d of %2$d ml today</string>
+    <string name="water_alert_snooze">Snooze 30 min</string>
+    <string name="water_alert_dismiss">Dismiss</string>
 </resources>

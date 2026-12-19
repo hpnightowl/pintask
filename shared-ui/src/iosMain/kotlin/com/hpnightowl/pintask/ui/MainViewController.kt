@@ -4,6 +4,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.window.ComposeUIViewController
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import com.hpnightowl.pintask.data.repository.TaskRepositoryImpl
+import com.hpnightowl.pintask.data.repository.WaterRepositoryImpl
 import com.hpnightowl.pintask.domain.PinnedListNotifier
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.CoroutineScope
@@ -29,6 +30,7 @@ private val iosServices: AppServices by lazy {
     AppServices(
         taskRepository = TaskRepositoryImpl(dataStore, Dispatchers.IO, scope),
         pinnedLists = PinnedListNotifier.None,
+        waterRepository = WaterRepositoryImpl(dataStore, Dispatchers.IO),
         applicationScope = scope,
     )
 }

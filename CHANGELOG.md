@@ -6,6 +6,28 @@ Play's 500-character limit — see [PLAY_STORE.md](PLAY_STORE.md).
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] — unreleased
+
+A water tracker, and a preview of a redesigned Home screen. Phone `versionCode 16`, Wear
+`versionCode 16` (unchanged).
+
+### Added
+
+- Water tracker: daily goal, glass size, and a log of today's drinks, from a new Water screen
+  reachable from Home. Pace-based reminders (only when behind the daily goal) as a heads-up
+  notification with a "+glass" and "Snooze 30 min" action, an opt-in full-screen alert over the
+  lock screen, and an opt-in pinned/ongoing notification showing live progress with its own
+  "+glass" action.
+- Settings > Appearance > "New home look (preview)": an opt-in, off-by-default alternate Home
+  screen (big percentage, a day strip, a raised add button) built on the same shared Compose
+  code as the Android, desktop and (future) iOS apps. Classic Home remains the default; the new
+  layout doesn't yet support per-list pin/unpin, swipe-to-delete or search, and its colors don't
+  follow the Light/Dark/System theme picker.
+
+### Changed
+
+- A pinned task list's Android notification no longer shows tasks that are already ticked off.
+
 ## [1.3.0] — unreleased
 
 Groundwork for desktop and iOS versions. No visible change. Phone `versionCode 15`, Wear

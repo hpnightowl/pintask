@@ -69,7 +69,7 @@ spotless {
     }
     format("misc") {
         target("**/*.md", "**/*.yml", "**/.gitignore", "**/*.pro")
-        targetExclude("**/build/**")
+        targetExclude("**/build/**", ".scratch/**")
         trimTrailingWhitespace()
         endWithNewline()
     }

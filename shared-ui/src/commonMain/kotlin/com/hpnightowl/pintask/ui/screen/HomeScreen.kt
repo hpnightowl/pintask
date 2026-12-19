@@ -117,6 +117,8 @@ import com.hpnightowl.pintask.ui.resources.priority_low
 import com.hpnightowl.pintask.ui.resources.priority_medium
 import com.hpnightowl.pintask.ui.resources.settings_title
 import com.hpnightowl.pintask.viewmodel.HomeViewModel
+import com.hpnightowl.pintask.viewmodel.WaterToday
+import com.hpnightowl.pintask.viewmodel.WaterViewModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.launch
@@ -127,12 +129,14 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun HomeRoute(onNavigateToEditor: (String?) -> Unit, onNavigateToSettings: () -> Unit) {
+fun HomeRoute(onNavigateToEditor: (String?) -> Unit, onNavigateToSettings: () -> Unit, onNavigateToWater: () -> Unit,) {
     val services = LocalAppServices.current
     val viewModel: HomeViewModel = viewModel {
         HomeViewModel(services.taskRepository, services.pinnedLists)
     }
     val lists by viewModel.lists.collectAsStateWithLifecycle()
+    val waterViewModel: WaterViewModel = viewModel { WaterViewModel(services.waterRepository) }
+    val water by waterViewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
@@ -144,6 +148,9 @@ fun HomeRoute(onNavigateToEditor: (String?) -> Unit, onNavigateToSettings: () ->
         snackbarHostState = snackbarHostState,
         onNavigateToEditor = onNavigateToEditor,
         onNavigateToSettings = onNavigateToSettings,
+        water = water?.takeIf { it.settings.showOnHome },
+        onAddWater = { waterViewModel.addDrink() },
+        onOpenWater = onNavigateToWater,
         onToggleTask = viewModel::toggleTask,
         onTogglePin = viewModel::togglePin,
         onDeleteList = viewModel::deleteList,
@@ -172,6 +179,9 @@ fun HomeScreen(
     snackbarHostState: SnackbarHostState,
     onNavigateToEditor: (String?) -> Unit,
     onNavigateToSettings: () -> Unit,
+    water: WaterToday?,
+    onAddWater: () -> Unit,
+    onOpenWater: () -> Unit,
     onToggleTask: (TaskList, String) -> Unit,
     onTogglePin: (TaskList) -> Unit,
     onDeleteList: (TaskList) -> Unit,
@@ -332,6 +342,10 @@ fun HomeScreen(
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
+            }
+
+            if (water != null && q.isEmpty()) {
+                item(key = "water") { WaterCard(water, onAdd = onAddWater, onOpen = onOpenWater) }
             }
 
             if (filtered.isEmpty() && q.isNotEmpty()) {
