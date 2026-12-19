@@ -13,6 +13,7 @@ import com.hpnightowl.pintask.data.model.Task
 import com.hpnightowl.pintask.data.model.TaskList
 import com.hpnightowl.pintask.data.model.applyRollover
 import com.hpnightowl.pintask.data.model.completed
+import com.hpnightowl.pintask.data.model.today
 import com.hpnightowl.pintask.domain.repository.TaskRepository
 import com.hpnightowl.pintask.domain.repository.TaskRepository.Companion.TASKS_PER_PAGE
 import com.hpnightowl.pintask.reminder.ReminderScheduler
@@ -31,7 +32,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
-import java.time.LocalDate
 import kotlin.math.ceil
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "pintask_data")
@@ -145,7 +145,7 @@ class TaskRepositoryImpl(private val context: Context, syncScope: CoroutineScope
 
     override suspend fun toggleTask(listId: String, taskId: String) = mutex.withLock {
         val data = readData()
-        val today = LocalDate.now()
+        val today = today()
         writeData(
             data.copy(
                 lists = data.lists.map { list ->
@@ -226,7 +226,7 @@ class TaskRepositoryImpl(private val context: Context, syncScope: CoroutineScope
 
     override suspend fun applyRecurrenceRollover(): List<TaskList> = mutex.withLock {
         val data = readData()
-        val rolled = data.applyRollover(LocalDate.now())
+        val rolled = data.applyRollover(today())
         if (rolled === data) return@withLock emptyList()
         writeData(rolled)
         val before = data.lists.associateBy { it.id }

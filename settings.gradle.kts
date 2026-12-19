@@ -25,3 +25,4 @@ dependencyResolutionManagement {
 rootProject.name = "pintask"
 include(":app")
 include(":wear")
+include(":shared")

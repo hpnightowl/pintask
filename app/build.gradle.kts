@@ -16,8 +16,8 @@ android {
         applicationId = "com.hpnightowl.pintask"
         minSdk = 24
         targetSdk = 37
-        versionCode = 13
-        versionName = "1.2.0"
+        versionCode = 15
+        versionName = "1.3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -78,7 +78,7 @@ dependencies {
     implementation(libs.play.services.wearable)
     implementation(libs.kotlinx.coroutines.play.services)
     implementation(libs.androidx.work.runtime.ktx)
-    implementation(libs.tink.android)
+    implementation(project(":shared"))
     implementation(libs.kotlinx.collections.immutable)
     coreLibraryDesugaring(libs.desugar.jdk.libs)
 

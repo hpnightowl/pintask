@@ -92,12 +92,19 @@ and `:wear` from the same build type.
 Single-activity Compose app, no DI framework — dependencies are constructed once in
 `AppContainer` and reached through `Context.appContainer`.
 
+The platform-neutral core lives in `:shared`, a Kotlin Multiplatform module (Android, desktop
+JVM, iOS) built with AGP's `com.android.kotlin.multiplatform.library` plugin. `:app` is the
+Android application and depends on it. iOS targets compile only on a macOS host; Windows and
+Linux builds skip them.
+
 ```
-data/model        Task, TaskList, AppData; recurrence and due-date rules (pure functions)
-data/repository   TaskRepositoryImpl — the single writer, DataStore-backed
-data/backup       Encrypted backup: envelope format, Keystore wrapping
-domain/repository Repository interfaces and the restore merge
-notification      Builds the pinned RemoteViews notification
+:shared  data/model        Task, TaskList, AppData; recurrence and due-date rules (pure, kotlinx-datetime)
+:shared  data/backup       BackupCrypto — the .ptbk envelope (cryptography-kotlin)
+:shared  domain/repository TaskRepository interface and the restore merge
+:app     data/model        Locale-aware date and repeat labels (java.time formatting)
+:app     data/repository   TaskRepositoryImpl — the single writer, DataStore-backed
+:app     data/backup       Backup files via the Storage Access Framework, Keystore wrapping
+:app     notification      Builds the pinned RemoteViews notification
 recurrence        Midnight rollover that re-opens repeating tasks
 reminder          Due-date reminder scheduling
 sync              Wear Data Layer push and receive
@@ -105,9 +112,10 @@ ui/               Compose screens and shared components
 viewmodel/        One ViewModel per screen
 ```
 
-Everything under `data/model` is pure and covered by JVM unit tests. Time-dependent logic
-takes the current date as a parameter rather than calling `LocalDate.now()` internally, so it
-is testable without a clock abstraction.
+Everything in `:shared` is pure and covered by `commonTest`, which runs on the desktop JVM and
+as Android host tests (`./gradlew :shared:desktopTest :shared:testAndroidHostTest`).
+Time-dependent logic takes the current date as a parameter rather than reading the clock
+internally, so it is testable without a clock abstraction.
 
 Screens follow a route/screen split: `HomeRoute` owns the ViewModel and the delete/undo
 orchestration, `HomeScreen` takes plain data and lambdas. Model collections are `ImmutableList`,
@@ -126,14 +134,22 @@ policy.
 
 ### Crypto primitives
 
-The cryptography is [Google Tink](https://github.com/tink-crypto/tink-java), not hand-written:
-`Hkdf.computeHkdf` for key derivation and `AesGcmJce` for the AEAD. The recovery key is wrapped
-by a non-extractable Android Keystore key via the platform's own `AndroidKeyStore` provider.
+The cryptography is [cryptography-kotlin](https://github.com/whyoleg/cryptography-kotlin), not
+hand-written: HKDF-SHA256 for key derivation and AES-256-GCM for the AEAD, delegating to the JDK
+provider on Android and desktop and to Apple's CryptoKit/CommonCrypto on iOS. Versions before
+1.3.0 used Google Tink's `Hkdf` and `AesGcmJce`, which produce the same bytes. The recovery key
+is wrapped by a non-extractable Android Keystore key via the platform's own `AndroidKeyStore`
+provider.
 
-The only bespoke code left in `data/backup` is the `.ptbk` envelope layout and a Crockford
+The only bespoke code left in `BackupCrypto` is the `.ptbk` envelope layout and a Crockford
 base32 codec — an encoding, not a cipher, used so a recovery key can be read aloud without
 I/L/O ambiguity. `BackupCryptoTest` pins all of it against RFC 5869 vectors and against a
 backup file produced before the Tink migration, so the on-disk format is provably unchanged.
+
+The backup format uses only symmetric primitives. There is no public-key step for a quantum
+computer to attack, and AES-256 keeps a 128-bit margin against Grover's search. If a
+public-key step is ever added (device pairing, for example), it should be the hybrid
+X25519 + ML-KEM-768 construction rather than classical ECDH alone.
 
 ### Why the crypto constants are public
 

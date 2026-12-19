@@ -1,14 +1,15 @@
 package com.hpnightowl.pintask
 
 import com.hpnightowl.pintask.data.backup.BackupCrypto
-import org.junit.Assert.assertArrayEquals
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
 
 /**
- * Pins the `.ptbk` format. The primitives moved to Google Tink; these tests exist to prove that
+ * Pins the `.ptbk` format. The primitives moved to Google Tink and then to cryptography-kotlin; these tests prove that
  * move changed nothing observable, so backups written by earlier versions still restore.
  *
  * If you have to change a vector here, existing user backups become unreadable. Say so.
@@ -16,13 +17,13 @@ import org.junit.Test
 class BackupCryptoTest {
     private fun hex(hexString: String) = hexString.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
 
-    private fun ByteArray.hex() = joinToString("") { "%02x".format(it) }
+    private fun ByteArray.hex() = joinToString("") { (it.toInt() and 0xFF).toString(16).padStart(2, '0') }
 
     // ── The KDF is standard HKDF-SHA256 ───────────────────────────────────────────────────
 
     /**
      * RFC 5869 Appendix A.1. Runs the primitive directly rather than through [BackupCrypto],
-     * which pins a fixed info string — this is what proves Tink's HKDF is the textbook one.
+     * which pins a fixed info string — this is what proves the HKDF in use is the textbook one.
      */
     @Test
     fun `hkdf matches RFC 5869 test case 1`() {
@@ -30,8 +31,7 @@ class BackupCryptoTest {
         val salt = hex("000102030405060708090a0b0c")
         val info = hex("f0f1f2f3f4f5f6f7f8f9")
 
-        val okm = com.google.crypto.tink.subtle.Hkdf
-            .computeHkdf("HMACSHA256", ikm, salt, info, 42)
+        val okm = BackupCrypto.hkdfSha256(ikm, salt, info, 42)
 
         assertEquals(
             "3cb25f25faacd57a90434f64d0362f2a" +
@@ -46,13 +46,7 @@ class BackupCryptoTest {
     fun `hkdf matches RFC 5869 test case 3`() {
         val ikm = ByteArray(22) { 0x0b }
 
-        val okm = com.google.crypto.tink.subtle.Hkdf.computeHkdf(
-            "HMACSHA256",
-            ikm,
-            ByteArray(0),
-            ByteArray(0),
-            42
-        )
+        val okm = BackupCrypto.hkdfSha256(ikm, ByteArray(0), ByteArray(0), 42)
 
         assertEquals(
             "8da4e775a563c18f715f802a063c5a31" +
@@ -91,7 +85,7 @@ class BackupCryptoTest {
 
         val plaintext = BackupCrypto.decrypt(legacyEnvelope, "H8K2M4P6R8T0V2W4Y6Z8")
 
-        assertEquals("""{"version":3,"lists":[],"customLabels":[]}""", String(plaintext))
+        assertEquals("""{"version":3,"lists":[],"customLabels":[]}""", plaintext.decodeToString())
     }
 
     // ── Envelope layout ───────────────────────────────────────────────────────────────────
@@ -99,11 +93,11 @@ class BackupCryptoTest {
     @Test
     fun `envelope carries the documented header`() {
         val envelope = BackupCrypto.encrypt(
-            "hello".toByteArray(),
+            "hello".encodeToByteArray(),
             BackupCrypto.generateRecoveryKey()
         )
 
-        assertEquals("PTBK", String(envelope.copyOfRange(0, 4)))
+        assertEquals("PTBK", envelope.copyOfRange(0, 4).decodeToString())
         assertEquals(1, envelope[4].toInt()) // format version
         assertEquals(1, envelope[5].toInt()) // cipher: AES-256-GCM
         assertEquals(1, envelope[6].toInt()) // kdf: HKDF-SHA256
@@ -114,17 +108,17 @@ class BackupCryptoTest {
     @Test
     fun `round trips`() {
         val key = BackupCrypto.generateRecoveryKey()
-        val plaintext = """{"version":3,"lists":[{"id":"a","name":"Groceries"}]}""".toByteArray()
+        val plaintext = """{"version":3,"lists":[{"id":"a","name":"Groceries"}]}""".encodeToByteArray()
 
         val restored = BackupCrypto.decrypt(BackupCrypto.encrypt(plaintext, key), key)
 
-        assertArrayEquals(plaintext, restored)
+        assertContentEquals(plaintext, restored)
     }
 
     @Test
     fun `same plaintext encrypts differently every time`() {
         val key = BackupCrypto.generateRecoveryKey()
-        val plaintext = "same".toByteArray()
+        val plaintext = "same".encodeToByteArray()
 
         // Fresh salt and nonce per call, so two envelopes must never collide.
         assertNotEquals(
@@ -135,44 +129,50 @@ class BackupCryptoTest {
 
     // ── Rejection paths ───────────────────────────────────────────────────────────────────
 
-    @Test(expected = BackupCrypto.BadKeyException::class)
+    @Test
     fun `wrong key is rejected`() {
         val envelope = BackupCrypto.encrypt(
-            "secret".toByteArray(),
+            "secret".encodeToByteArray(),
             BackupCrypto.generateRecoveryKey()
         )
-        BackupCrypto.decrypt(envelope, BackupCrypto.generateRecoveryKey())
+        assertFailsWith<BackupCrypto.BadKeyException> {
+            BackupCrypto.decrypt(envelope, BackupCrypto.generateRecoveryKey())
+        }
     }
 
-    @Test(expected = BackupCrypto.BadKeyException::class)
+    @Test
     fun `tampered ciphertext is rejected`() {
         val key = BackupCrypto.generateRecoveryKey()
-        val envelope = BackupCrypto.encrypt("secret".toByteArray(), key)
+        val envelope = BackupCrypto.encrypt("secret".encodeToByteArray(), key)
         envelope[envelope.size - 1] = (envelope[envelope.size - 1].toInt() xor 0xFF).toByte()
 
-        BackupCrypto.decrypt(envelope, key)
+        assertFailsWith<BackupCrypto.BadKeyException> { BackupCrypto.decrypt(envelope, key) }
     }
 
-    @Test(expected = BackupCrypto.BadFormatException::class)
+    @Test
     fun `foreign file is rejected`() {
-        BackupCrypto.decrypt(ByteArray(80) { 0x41 }, BackupCrypto.generateRecoveryKey())
+        assertFailsWith<BackupCrypto.BadFormatException> {
+            BackupCrypto.decrypt(ByteArray(80) { 0x41 }, BackupCrypto.generateRecoveryKey())
+        }
     }
 
-    @Test(expected = BackupCrypto.BadFormatException::class)
+    @Test
     fun `truncated envelope is rejected`() {
         val key = BackupCrypto.generateRecoveryKey()
-        val envelope = BackupCrypto.encrypt("secret".toByteArray(), key)
+        val envelope = BackupCrypto.encrypt("secret".encodeToByteArray(), key)
 
-        BackupCrypto.decrypt(envelope.copyOfRange(0, 20), key)
+        assertFailsWith<BackupCrypto.BadFormatException> {
+            BackupCrypto.decrypt(envelope.copyOfRange(0, 20), key)
+        }
     }
 
-    @Test(expected = BackupCrypto.UnsupportedFormatException::class)
+    @Test
     fun `future cipher id is rejected`() {
         val key = BackupCrypto.generateRecoveryKey()
-        val envelope = BackupCrypto.encrypt("secret".toByteArray(), key)
+        val envelope = BackupCrypto.encrypt("secret".encodeToByteArray(), key)
         envelope[5] = 2 // a cipher this version does not know
 
-        BackupCrypto.decrypt(envelope, key)
+        assertFailsWith<BackupCrypto.UnsupportedFormatException> { BackupCrypto.decrypt(envelope, key) }
     }
 
     // ── Recovery keys ─────────────────────────────────────────────────────────────────────
@@ -190,7 +190,7 @@ class BackupCryptoTest {
     fun `crockford round trips`() {
         val bytes = ByteArray(20) { (it * 7 + 3).toByte() }
 
-        assertArrayEquals(bytes, BackupCrypto.decodeCrockford(BackupCrypto.encodeCrockford(bytes)))
+        assertContentEquals(bytes, BackupCrypto.decodeCrockford(BackupCrypto.encodeCrockford(bytes)))
     }
 
     /**
@@ -200,7 +200,7 @@ class BackupCryptoTest {
     @Test
     fun `ambiguous characters and formatting fold away`() {
         val key = BackupCrypto.generateRecoveryKey()
-        val envelope = BackupCrypto.encrypt("data".toByteArray(), key)
+        val envelope = BackupCrypto.encrypt("data".encodeToByteArray(), key)
 
         val asTyped = BackupCrypto
             .format(key)
@@ -208,7 +208,7 @@ class BackupCryptoTest {
             .replace('1', 'l')
             .replace('0', 'o')
 
-        assertArrayEquals("data".toByteArray(), BackupCrypto.decrypt(envelope, asTyped))
+        assertContentEquals("data".encodeToByteArray(), BackupCrypto.decrypt(envelope, asTyped))
     }
 
     @Test

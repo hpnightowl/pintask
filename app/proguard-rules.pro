@@ -46,3 +46,16 @@
 # ── Suppress warnings ─────────────────────────────────────────────────────────
 -dontwarn kotlinx.serialization.**
 -dontwarn kotlin.reflect.jvm.internal.**
+# kotlinx-datetime references ZoneRulesProvider only from JvmTimeZone.toString(). The desugared
+# java.time library used on API 24-25 does not ship it, and pintask never formats a TimeZone.
+-dontwarn java.time.zone.ZoneRulesProvider
+
+# ── cryptography-kotlin ───────────────────────────────────────────────────────
+
+# The backup crypto finds its JDK provider through ServiceLoader. Keep the service interface
+
+# and its implementations by name so a minified build always resolves a provider.
+
+-keepnames class dev.whyoleg.cryptography.CryptographyProviderContainer
+
+-keep class * implements dev.whyoleg.cryptography.CryptographyProviderContainer { <init>(); }

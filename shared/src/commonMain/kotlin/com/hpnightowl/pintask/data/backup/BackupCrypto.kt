@@ -1,13 +1,29 @@
 package com.hpnightowl.pintask.data.backup
 
-import com.google.crypto.tink.subtle.AesGcmJce
-import com.google.crypto.tink.subtle.Hkdf
-import java.nio.ByteBuffer
-import java.security.SecureRandom
+import dev.whyoleg.cryptography.BinarySize.Companion.bytes
+import dev.whyoleg.cryptography.CryptographyProvider
+import dev.whyoleg.cryptography.algorithms.AES
+import dev.whyoleg.cryptography.algorithms.HKDF
+import dev.whyoleg.cryptography.algorithms.SHA256
+import dev.whyoleg.cryptography.random.CryptographyRandom
 
+/**
+ * The `.ptbk` backup envelope, shared by every platform:
+ *
+ * ```
+ * "PTBK" | version 1 | cipher 1 (AES-256-GCM) | kdf 1 (HKDF-SHA256) | salt[32] | nonce[12] | ciphertext | tag[16]
+ * ```
+ *
+ * The key is HKDF-SHA256(recoveryKey, salt, "pintask-backup"). Only symmetric primitives are
+ * used, so the format does not depend on any public-key algorithm a quantum computer could
+ * break; AES-256 keeps a 128-bit margin against Grover's search.
+ *
+ * Primitives come from cryptography-kotlin: the JDK provider on Android and desktop, Apple's
+ * CryptoKit/CommonCrypto on iOS. Earlier versions used Tink's `AesGcmJce` and `Hkdf`, which
+ * produce the same bytes; `BackupCryptoTest` holds the vectors that prove it.
+ */
 object BackupCrypto {
-    private val MAGIC =
-        byteArrayOf('P'.code.toByte(), 'T'.code.toByte(), 'B'.code.toByte(), 'K'.code.toByte())
+    private val MAGIC = "PTBK".encodeToByteArray()
     private const val FORMAT_VERSION = 1
     private const val CIPHER_AES_GCM = 1
     private const val KDF_HKDF_SHA256 = 1
@@ -21,10 +37,9 @@ object BackupCrypto {
     private const val CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
 
     /** Domain separation for the KDF. Public on purpose; it is not a secret. */
-    private val HKDF_INFO = "pintask-backup".toByteArray()
+    private val HKDF_INFO = "pintask-backup".encodeToByteArray()
 
-    /** Tink's AEAD interface takes associated data; the envelope header is not authenticated. */
-    private val NO_ASSOCIATED_DATA = ByteArray(0)
+    private val provider get() = CryptographyProvider.Default
 
     class BadKeyException : Exception("Recovery key could not decrypt this backup")
 
@@ -36,45 +51,35 @@ object BackupCrypto {
                 "which this version of pintask cannot read"
         )
 
-    fun generateRecoveryKey(): String {
-        val bytes = ByteArray(RECOVERY_KEY_BYTES).also { SecureRandom().nextBytes(it) }
-        return encodeCrockford(bytes)
-    }
+    fun generateRecoveryKey(): String = encodeCrockford(CryptographyRandom.nextBytes(RECOVERY_KEY_BYTES))
 
     fun encrypt(plaintext: ByteArray, recoveryKey: String): ByteArray {
-        val salt = ByteArray(SALT_LEN).also { SecureRandom().nextBytes(it) }
-        val aead = AesGcmJce(deriveKey(decodeCrockford(recoveryKey), salt))
-        val sealed = aead.encrypt(plaintext, NO_ASSOCIATED_DATA)
+        val salt = CryptographyRandom.nextBytes(SALT_LEN)
+        // The cipher generates a fresh 12-byte nonce and prepends it: nonce | ciphertext | tag.
+        val sealed = gcm(deriveKey(decodeCrockford(recoveryKey), salt)).encryptBlocking(plaintext)
 
-        return ByteBuffer
-            .allocate(HEADER_LEN + SALT_LEN + sealed.size)
-            .apply {
-                put(MAGIC)
-                put(FORMAT_VERSION.toByte())
-                put(CIPHER_AES_GCM.toByte())
-                put(KDF_HKDF_SHA256.toByte())
-                put(salt)
-                put(sealed) // first NONCE_LEN bytes are the nonce
-            }.array()
+        return byteArrayOf(
+            *MAGIC,
+            FORMAT_VERSION.toByte(),
+            CIPHER_AES_GCM.toByte(),
+            KDF_HKDF_SHA256.toByte()
+        ) + salt + sealed
     }
 
     fun decrypt(envelope: ByteArray, recoveryKey: String): ByteArray {
         if (envelope.size < HEADER_LEN + SALT_LEN + NONCE_LEN) throw BadFormatException()
-        val buffer = ByteBuffer.wrap(envelope)
-        val magic = ByteArray(4).also { buffer.get(it) }
-        if (!magic.contentEquals(MAGIC)) throw BadFormatException()
-        val version = buffer.get().toInt()
-        val cipherId = buffer.get().toInt()
-        val kdfId = buffer.get().toInt()
+        if (!envelope.copyOfRange(0, MAGIC.size).contentEquals(MAGIC)) throw BadFormatException()
+        val version = envelope[4].toInt()
+        val cipherId = envelope[5].toInt()
+        val kdfId = envelope[6].toInt()
         if (version != FORMAT_VERSION || cipherId != CIPHER_AES_GCM || kdfId != KDF_HKDF_SHA256) {
             throw UnsupportedFormatException(version, cipherId, kdfId)
         }
-        val salt = ByteArray(SALT_LEN).also { buffer.get(it) }
-        val sealed = ByteArray(buffer.remaining()).also { buffer.get(it) }
+        val salt = envelope.copyOfRange(HEADER_LEN, HEADER_LEN + SALT_LEN)
+        val sealed = envelope.copyOfRange(HEADER_LEN + SALT_LEN, envelope.size)
 
         return try {
-            AesGcmJce(deriveKey(decodeCrockford(recoveryKey), salt))
-                .decrypt(sealed, NO_ASSOCIATED_DATA)
+            gcm(deriveKey(decodeCrockford(recoveryKey), salt)).decryptBlocking(sealed)
         } catch (e: Exception) {
             throw BadKeyException()
         }
@@ -90,9 +95,19 @@ object BackupCrypto {
         .replace('L', '1')
         .replace('O', '0')
 
-    /** HKDF-SHA256 (RFC 5869), from Tink. Internal so the format tests can pin it. */
-    internal fun deriveKey(ikm: ByteArray, salt: ByteArray): ByteArray =
-        Hkdf.computeHkdf("HMACSHA256", ikm, salt, HKDF_INFO, KEY_LEN)
+    private fun gcm(key: ByteArray) = provider
+        .get(AES.GCM)
+        .keyDecoder()
+        .decodeFromByteArrayBlocking(AES.Key.Format.RAW, key)
+        .cipher()
+
+    internal fun deriveKey(ikm: ByteArray, salt: ByteArray): ByteArray = hkdfSha256(ikm, salt, HKDF_INFO, KEY_LEN)
+
+    /** HKDF-SHA256 (RFC 5869). Internal so the format tests can run it against the RFC vectors. */
+    internal fun hkdfSha256(ikm: ByteArray, salt: ByteArray, info: ByteArray, length: Int): ByteArray = provider
+        .get(HKDF)
+        .secretDerivation(SHA256, length.bytes, salt, info)
+        .deriveSecretToByteArrayBlocking(ikm)
 
     /**
      * Crockford base32 — an encoding, not a cipher, and no audited library ships it. Chosen so a

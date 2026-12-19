@@ -13,6 +13,7 @@ import com.hpnightowl.pintask.data.model.RepeatMode
 import com.hpnightowl.pintask.data.model.Task
 import com.hpnightowl.pintask.data.model.TaskList
 import com.hpnightowl.pintask.data.model.toUtcMillis
+import com.hpnightowl.pintask.data.model.today
 import com.hpnightowl.pintask.notification.PinNotificationManager
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -21,7 +22,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.time.LocalDate
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.plus
 import java.util.UUID
 
 class EditorViewModel(app: Application) : AndroidViewModel(app) {
@@ -108,7 +110,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Rollover needs a date to advance from, so repeating tasks always get one. */
     private fun startDateFor(repeat: RepeatMode, repeatDays: Int): Long? {
-        val today = LocalDate.now()
+        val today = today()
         return when (repeat) {
             RepeatMode.NONE -> {
                 null
@@ -122,7 +124,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
                 if (RepeatDays.selectedCount(repeatDays) == 0) return null
                 val start = (0..7)
                     .asSequence()
-                    .map { today.plusDays(it.toLong()) }
+                    .map { today.plus(it, DateTimeUnit.DAY) }
                     .first { RepeatDays.contains(repeatDays, it.dayOfWeek) }
                 start.toUtcMillis()
             }

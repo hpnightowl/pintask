@@ -46,7 +46,7 @@ jobs:
           EOF
 
       - name: Format, test and lint
-        run: ./gradlew spotlessCheck :app:testDebugUnitTest :app:lintRelease :wear:lintRelease --console=plain
+        run: ./gradlew spotlessCheck :shared:desktopTest :shared:testAndroidHostTest :app:testDebugUnitTest :app:lintRelease :wear:lintRelease --console=plain
 
       - name: Build signed artifacts
         run: ./gradlew :app:assembleRelease :app:bundleRelease :wear:assembleRelease --console=plain

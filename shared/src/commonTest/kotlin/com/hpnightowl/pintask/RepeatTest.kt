@@ -3,28 +3,36 @@ package com.hpnightowl.pintask
 import com.hpnightowl.pintask.data.model.AppData
 import com.hpnightowl.pintask.data.model.RepeatDays
 import com.hpnightowl.pintask.data.model.RepeatMode
+import com.hpnightowl.pintask.data.model.RepeatPreset
 import com.hpnightowl.pintask.data.model.Task
 import com.hpnightowl.pintask.data.model.TaskList
 import com.hpnightowl.pintask.data.model.applyRollover
 import com.hpnightowl.pintask.data.model.completed
 import com.hpnightowl.pintask.data.model.isRepeating
 import com.hpnightowl.pintask.data.model.nextOccurrence
-import com.hpnightowl.pintask.data.model.repeatLabel
+import com.hpnightowl.pintask.data.model.repeatPresetOf
 import com.hpnightowl.pintask.data.model.rolledOver
 import com.hpnightowl.pintask.data.model.toLocalDate
 import com.hpnightowl.pintask.data.model.toUtcMillis
 import kotlinx.collections.immutable.persistentListOf
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertSame
-import org.junit.Assert.assertTrue
-import org.junit.Test
-import java.time.DayOfWeek
-import java.time.LocalDate
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
 
 class RepeatTest {
-    private val monday = LocalDate.of(2026, 7, 27)
+    private val monday = LocalDate(2026, 7, 27)
+
+    private fun LocalDate.plusDays(days: Int) = plus(days, DateTimeUnit.DAY)
+
+    private fun LocalDate.minusDays(days: Int) = minus(days, DateTimeUnit.DAY)
 
     private fun task(
         repeat: RepeatMode = RepeatMode.NONE,
@@ -51,7 +59,6 @@ class RepeatTest {
         val t = task(RepeatMode.WEEKLY, RepeatDays.NONE)
         assertFalse(t.isRepeating)
         assertNull(t.nextOccurrence(monday))
-        assertNull(t.repeatLabel())
     }
 
     @Test
@@ -170,20 +177,20 @@ class RepeatTest {
     }
 
     @Test
-    fun `repeat labels summarise the common presets`() {
-        assertEquals("Every day", task(RepeatMode.DAILY).repeatLabel())
-        assertEquals("Every day", task(RepeatMode.WEEKLY, RepeatDays.EVERY_DAY).repeatLabel())
-        assertEquals("Weekdays", task(RepeatMode.WEEKLY, RepeatDays.WEEKDAYS).repeatLabel())
-        assertEquals("Weekends", task(RepeatMode.WEEKLY, RepeatDays.WEEKENDS).repeatLabel())
+    fun `masks map to their presets`() {
+        assertEquals(RepeatPreset.EVERY_DAY, repeatPresetOf(RepeatDays.EVERY_DAY))
+        assertEquals(RepeatPreset.WEEKDAYS, repeatPresetOf(RepeatDays.WEEKDAYS))
+        assertEquals(RepeatPreset.WEEKENDS, repeatPresetOf(RepeatDays.WEEKENDS))
+        assertEquals(RepeatPreset.CUSTOM, repeatPresetOf(RepeatDays.bitFor(DayOfWeek.MONDAY)))
     }
 
     @Test
     fun `day mask presets cover the expected days`() {
-        DayOfWeek.values().forEach { day ->
+        DayOfWeek.entries.forEach { day ->
             val isWeekend = day == DayOfWeek.SATURDAY || day == DayOfWeek.SUNDAY
-            assertEquals(day.toString(), !isWeekend, RepeatDays.contains(RepeatDays.WEEKDAYS, day))
-            assertEquals(day.toString(), isWeekend, RepeatDays.contains(RepeatDays.WEEKENDS, day))
-            assertTrue(day.toString(), RepeatDays.contains(RepeatDays.EVERY_DAY, day))
+            assertEquals(!isWeekend, RepeatDays.contains(RepeatDays.WEEKDAYS, day), day.toString())
+            assertEquals(isWeekend, RepeatDays.contains(RepeatDays.WEEKENDS, day), day.toString())
+            assertTrue(RepeatDays.contains(RepeatDays.EVERY_DAY, day), day.toString())
         }
         assertEquals(5, RepeatDays.selectedCount(RepeatDays.WEEKDAYS))
         assertEquals(2, RepeatDays.selectedCount(RepeatDays.WEEKENDS))
@@ -202,6 +209,5 @@ class RepeatTest {
     fun `an unknown repeat value degrades to non-repeating`() {
         val t = task().copy(repeat = "FORTNIGHTLY")
         assertFalse(t.isRepeating)
-        assertNull(t.repeatLabel())
     }
 }

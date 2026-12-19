@@ -5,8 +5,8 @@ import com.hpnightowl.pintask.data.model.Task
 import com.hpnightowl.pintask.data.model.TaskList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.serialization.json.Json
-import org.junit.Assert.assertEquals
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 /**
  * `AppData` moved from `List` to `ImmutableList` so Compose can infer the model as stable. That

@@ -35,7 +35,7 @@ import com.hpnightowl.pintask.R
 import com.hpnightowl.pintask.data.model.RepeatDays
 import com.hpnightowl.pintask.data.model.RepeatMode
 import com.hpnightowl.pintask.data.model.initial
-import java.time.DayOfWeek
+import kotlinx.datetime.DayOfWeek
 
 @Composable
 fun RepeatPicker(

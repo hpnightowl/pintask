@@ -88,15 +88,19 @@ remainder    AES-256-GCM ciphertext + 16-byte tag
   key. The recovery key is 20 random bytes shown as Crockford base32 (`XXXX-XXXX-…`).
 - **Plaintext:** the full app data as JSON (`AppData`).
 
-Both primitives come from [Google Tink](https://github.com/tink-crypto/tink-java)
-(`subtle.Hkdf` and `subtle.AesGcmJce`) rather than being implemented here. They are standard,
-so the layout above is exactly what an independent decoder should expect. One implementation
-note: `AesGcmJce` generates its own nonce and returns `nonce ‖ ciphertext ‖ tag`, which is
-already the envelope's tail layout, so it is written through unchanged.
+Both primitives come from [cryptography-kotlin](https://github.com/whyoleg/cryptography-kotlin)
+(JDK provider on Android and desktop, CryptoKit/CommonCrypto on iOS) rather than being
+implemented here; versions before 1.3.0 used Google Tink's `subtle.Hkdf` and
+`subtle.AesGcmJce`. They are standard, so the layout above is exactly what an independent
+decoder should expect. One implementation note: the AES-GCM cipher generates its own 12-byte
+nonce and returns `nonce ‖ ciphertext ‖ tag`, which is already the envelope's tail layout, so
+it is written through unchanged.
 
 `BackupCryptoTest` pins this format against the RFC 5869 HKDF vectors and against a `.ptbk`
-file written before the Tink migration. If those tests ever have to change, existing user
-backups stop being readable — treat that as a format break, not a refactor.
+file written before the Tink migration, on every platform the shared module builds for. A
+backup written by 1.3.0 was also decrypted with the Tink primitives 1.2.0 ships, so devices on
+different versions can restore each other's files. If those tests ever have to change,
+existing user backups stop being readable — treat that as a format break, not a refactor.
 
 ### Schema versions
 

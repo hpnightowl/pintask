@@ -16,6 +16,7 @@ import com.hpnightowl.pintask.data.model.toLocalDate
 import com.hpnightowl.pintask.data.model.urgency
 import com.hpnightowl.pintask.reminder.ReminderScheduler.REMIND_AT
 import kotlinx.coroutines.flow.first
+import kotlinx.datetime.toJavaLocalDate
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
@@ -88,7 +89,7 @@ object ReminderScheduler {
     }
 
     private fun reminderTriggerAt(dueDate: Long, now: Long): Long {
-        val due: LocalDate = dueDate.toLocalDate()
+        val due: LocalDate = dueDate.toLocalDate().toJavaLocalDate()
         val lead = epochMillisAtRemindTime(due.minusDays(LEAD_DAYS))
         if (lead > now) return lead
         val onDueDay = epochMillisAtRemindTime(due)

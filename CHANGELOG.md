@@ -6,6 +6,21 @@ Play's 500-character limit — see [PLAY_STORE.md](PLAY_STORE.md).
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] — unreleased
+
+Groundwork for desktop and iOS versions. No visible change. Phone `versionCode 15`, Wear
+`versionCode 16`.
+
+### Changed
+
+- The data model, recurrence rules, restore merge and backup format moved into a new
+  Kotlin Multiplatform module, `:shared` (Android, desktop, iOS). Date logic now uses
+  kotlinx-datetime instead of `java.time`.
+- Backup encryption now uses cryptography-kotlin instead of Google Tink. The `.ptbk` format is
+  byte-for-byte the same: old backups restore, and backups made by this version restore in
+  1.2.0.
+- Kotlin 2.2.10 → 2.4.21.
+
 ## [1.2.0] — unreleased
 
 Capture tasks from other apps. Phone `versionCode 13`, Wear `versionCode 14`.

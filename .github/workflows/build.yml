@@ -27,7 +27,7 @@ jobs:
         run: ./gradlew spotlessCheck --console=plain
 
       - name: Unit tests
-        run: ./gradlew :app:testDebugUnitTest --console=plain
+        run: ./gradlew :shared:desktopTest :shared:testAndroidHostTest :app:testDebugUnitTest --console=plain
 
       - name: Lint
         run: ./gradlew :app:lintRelease :wear:lintRelease --console=plain

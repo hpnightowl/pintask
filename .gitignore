@@ -22,3 +22,4 @@ app/release/
 wear/release/
 app/build
 wear/build
+shared/build
